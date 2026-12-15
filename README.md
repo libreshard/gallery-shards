@@ -27,14 +27,15 @@ change it with the keyboard or mouse (see each shard's notes).
 
 - **Panels** (`panel.json` + `shard.json`) are made with LibreShard's panel editor. To change one,
   install it and open it in the editor (**Shards → Edit**), or download its folder and open
-  `panel.json`. `shard.json` holds what its manifest says (name, icon, description, version).
+  `panel.json`. `shard.json` holds what its manifest says (name, icon, description, tags, version).
 - **Shards with code** (`manifest.json`, `index.html`, …) are plain web pages, like the shards that
   come with LibreShard. `libreshard.css` and `libreshard.js` are copies of the app's `shard-base`.
 
-Each folder also has `gallery.json` (the gallery's tags) and `CHANGELOG.md`. A shard can add its
-own checks in `tools/check.js` (icons, profiles…): the build runs it from the shard's folder first
-and stops that shard if it fails. `tools/`, `docs/`, `README*`, `gallery.json` and `CHANGELOG.md`
-stay in this repository; they aren't packaged.
+Each shard has one to three of the gallery's tags in its `"tags"` (in `shard.json` or
+`manifest.json`): the app shows them and the build copies them into the gallery entry. Each folder
+also has a `CHANGELOG.md`. A shard can add its own checks in `tools/check.js` (icons, profiles…):
+the build runs it from the shard's folder first and stops that shard if it fails. `tools/`,
+`docs/`, `README*` and `CHANGELOG.md` stay in this repository; they aren't packaged.
 
 ## Building
 

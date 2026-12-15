@@ -2,10 +2,11 @@
   "id": "edicion-imagen",
   "name": "Image editing",
   "author": "LibreShard",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "minAppVersion": "0.5.1",
   "icon": "🎨",
   "description": "Tools, brush size, zoom, undo and save for Photoshop, Affinity Photo, Krita or GIMP",
+  "tags": ["creative"],
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/edicion-imagen",
   "apps": [

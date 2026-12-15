@@ -31,16 +31,23 @@
 #boot .boot-bg.on { opacity: 0.55; }
 #boot > * { position: relative; }
 
-/* HUD frame corners (the top left one is left out: the viewer's floating button sits there) */
+/* HUD frame corners, but not the one under the viewer's floating button (top left unless LibreShard
+   0.6 says otherwise with data-ls-corner on <html>) */
 .boot-corner { position: absolute !important; width: 34px; height: 34px; border: 2px solid var(--p); opacity: 0.7; }
+.boot-corner.tl { top: 16px; left: 16px; border-right: 0; border-bottom: 0; }
 .boot-corner.tr { top: 16px; right: 16px; border-left: 0; border-bottom: 0; }
 .boot-corner.bl { bottom: 16px; left: 16px; border-right: 0; border-top: 0; }
 .boot-corner.br { bottom: 16px; right: 16px; border-left: 0; border-top: 0; }
+:root:not([data-ls-corner]) .boot-corner.tl, :root[data-ls-corner="tl"] .boot-corner.tl,
+:root[data-ls-corner="tr"] .boot-corner.tr, :root[data-ls-corner="bl"] .boot-corner.bl,
+:root[data-ls-corner="br"] .boot-corner.br { display: none; }
 .boot-tag {
   position: absolute !important; bottom: 22px; left: 62px;
   font: 0.7rem var(--mono); letter-spacing: 0.3em; opacity: 0.55;
 }
 .boot-tag.r { left: auto; right: 62px; }
+:root[data-ls-corner="bl"] .boot-tag:not(.r) { left: calc(var(--ls-corner, 64px) + 16px); }
+:root[data-ls-corner="br"] .boot-tag.r { right: calc(var(--ls-corner, 64px) + 16px); }
 .boot-tag.r::before {
   content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%;
   background: var(--p); box-shadow: 0 0 8px var(--p); animation: bootBlink 1s steps(2) infinite;

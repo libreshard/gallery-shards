@@ -6,6 +6,23 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-15
+
+For LibreShard 0.1.0 (0.5.0 to install it from the gallery). The control profile is the same:
+there's no need to import it again.
+
+### Added
+
+- Its category (Games) in its manifest: in LibreShard 0.6 the tablet's menu can filter by it and
+  the shard's card on the PC shows it.
+
+### Changed
+
+- It follows LibreShard 0.6's floating button to whichever corner you put it in, and makes room for
+  the larger button: the top bar keeps that corner clear, and with the button at the bottom it
+  moves to the bottom of the screen, along with the loading screen's corner mark. With an earlier
+  LibreShard it looks as before.
+
 ## [3.2.0] - 2026-11-18
 
 For LibreShard 0.1.0 (0.5.0 to install it from the gallery). Nothing changes on the tablet, and the
