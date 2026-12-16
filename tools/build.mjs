@@ -14,7 +14,8 @@
 //                             like the editor's "Save" does it, from the app's panel template, but
 //                             the version is the one in shard.json (the editor raises it each save).
 //   manifest.json             a shard with code: its files are packaged as they are.
-// Each one also has gallery.json ({ "tags": [...] }) and CHANGELOG.md, which aren't packaged.
+// Each one also has a CHANGELOG.md, which isn't packaged. Its "tags" (one to three of the gallery's)
+// go in shard.json or manifest.json, like any shard's, and from there into the gallery entry.
 //
 // A shard may also have tools/check.js, its own checks (icons, profiles…): it runs first, from the
 // shard's folder, and a non-zero exit stops that shard.
@@ -53,7 +54,7 @@ const MAX_DESCRIPTION = 160;
 const ID = /^[a-z0-9-]{1,64}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 // Files of a code shard that stay in the repository
-const NOT_PACKAGED = new Set(['gallery.json', 'CHANGELOG.md', 'README.md', 'README.es.md', 'tools', 'docs']);
+const NOT_PACKAGED = new Set(['CHANGELOG.md', 'README.md', 'README.es.md', 'tools', 'docs']);
 const SHARED = ['libreshard.css', 'libreshard.js'];
 const APP_TAG = /^v\d+\.\d+\.\d+$/;
 const CHECK_TIMEOUT_MS = 120_000;
@@ -143,6 +144,11 @@ function checkMeta(m, name, errors) {
   if (typeof m.version !== 'string' || !VERSION.test(m.version)) errors.push('"version" must look like "1.0.0"');
   if (typeof m.description !== 'string' || !m.description.trim() || [...m.description].length > MAX_DESCRIPTION) {
     errors.push(`"description" must be text of up to ${MAX_DESCRIPTION} characters (the gallery's limit)`);
+  }
+  // The app drops unknown tags and repeats without a word; the gallery wants them all to count
+  const tags = m.tags;
+  if (!Array.isArray(tags) || !tags.length || tags.length > 3 || tags.some((t) => !TAGS.includes(t)) || new Set(tags).size !== tags.length) {
+    errors.push(`"tags" must be one to three different ones of ${TAGS.join(', ')}`);
   }
 }
 
@@ -247,13 +253,6 @@ async function build(app, name) {
   const panel = exists(dir, 'shard.json');
   if (panel && exists(dir, 'manifest.json')) return { errors: ['a folder has either shard.json (a panel) or manifest.json (code), not both'], warnings };
 
-  let gallery = {};
-  try { gallery = readJson(path.join(dir, 'gallery.json')); } catch { errors.push('gallery.json is missing or isn\'t valid JSON'); }
-  const tags = gallery.tags;
-  if (!Array.isArray(tags) || !tags.length || tags.length > 3 || tags.some((t) => !TAGS.includes(t))) {
-    errors.push(`gallery.json: "tags" must be one to three of ${TAGS.join(', ')}`);
-  }
-
   const checked = runCheck(app, dir, errors);
   if (errors.length) return { errors, warnings };
   const date = shardDate(name, errors, warnings);
@@ -287,7 +286,7 @@ async function build(app, name) {
         minAppVersion: m.minAppVersion,
         license: m.license,
         url: m.url,
-        tags,
+        tags: m.tags,
         keys: m.keys,
         apps: m.apps?.length ? m.apps : undefined,
         download: {

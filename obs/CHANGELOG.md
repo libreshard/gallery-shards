@@ -6,6 +6,21 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+For LibreShard 0.5.1. The buttons, keys and settings are the same.
+
+### Added
+
+- Its category (Streaming) in its manifest: in LibreShard 0.6 the tablet's menu can filter by it and
+  the shard's card on the PC shows it.
+
+### Changed
+
+- It follows LibreShard 0.6's floating button to whichever corner you put it in, and makes room for
+  the larger button: the header keeps that corner clear, and at the bottom it moves below the
+  buttons. With an earlier LibreShard it looks as before.
+
 ## [1.1.1] - 2026-11-18
 
 ### Added

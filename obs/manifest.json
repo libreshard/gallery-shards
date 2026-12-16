@@ -2,10 +2,11 @@
   "id": "obs",
   "name": "Stream Control",
   "author": "LibreShard",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "minAppVersion": "0.5.1",
   "icon": "🎬",
   "description": "Record, stream, save replays, mute audio and switch scenes in OBS Studio, with any app in front",
+  "tags": ["streaming"],
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/obs",
   "settings": [
