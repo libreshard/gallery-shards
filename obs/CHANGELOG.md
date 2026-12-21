@@ -6,6 +6,24 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+Version 2.0.0, for LibreShard 0.8.0, which brings connectors.
+
+### Added
+
+- **OBS's state on the buttons, through LibreShard's OBS connector.** When the connector is
+  connected, Record, Stream, Save replay and the scenes go through it instead of keys: Record and
+  Stream light up while OBS records or streams (with the recording time), the scene buttons are
+  OBS's own scenes with the active one lit, Microphone and Desktop audio show when they're muted,
+  and Save replay dims while the replay buffer is off. The setup sheet explains how to connect it.
+- Its buttons are actions (record, stream, replay, mic, desktop and scene), so each can be changed
+  in the shard's **Actions** on the PC. Microphone and Desktop audio can go to the connector's
+  "Mute/unmute an audio source", with the source picked there.
+
+### Changed
+
+- Needs LibreShard 0.8.0. Without the connector, or while OBS is closed, the buttons press the same
+  keys as before, so nothing changes for a setup made with 1.x.
+
 ## [1.2.0] - 2026-12-15
 
 For LibreShard 0.5.1. The buttons, keys and settings are the same.

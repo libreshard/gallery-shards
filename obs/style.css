@@ -27,3 +27,13 @@
 .binds { display: grid; gap: .6em; margin: 1em 0; }
 .bind { display: grid; grid-template-columns: 1fr auto auto; gap: 1em; align-items: center; padding: .4em .8em; border: 1px solid var(--ls-line); border-radius: var(--ls-radius); }
 .bind-send { min-width: 96px; }
+
+/* With the OBS connector: OBS's state on the buttons */
+.a-record.is-on { background: var(--ls-red); border-color: var(--ls-red); color: var(--ls-navy); }
+.a-stream.is-on { background: var(--ls-cyan); border-color: var(--ls-cyan); color: var(--ls-navy); }
+.a-mic.is-on, .a-desktop.is-on { border-color: var(--ls-red); color: var(--ls-red); }
+.a-replay.is-idle { opacity: .55; }
+.scene.is-current { background: var(--ls-cyan); border-color: var(--ls-cyan); color: var(--ls-navy); }
+.rec-time { font-variant-numeric: tabular-nums; font-size: .8em; opacity: .85; }
+.rec-time:empty { display: none; }
+.ls-sheet h3 { margin: 1em 0 .3em; font-size: 1.05em; }
