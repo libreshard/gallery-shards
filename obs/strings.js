@@ -1,6 +1,12 @@
 // Labels in each language (read by shard-api.js: data-i18n and Shard.t)
 window.SHARD_STRINGS = {
   en: {
+    viaObs: "OBS connected",
+    connTitle: "With the OBS connector (recommended)",
+    conn1: "In OBS, open Tools → WebSocket Server Settings, turn on “Enable WebSocket server” and press “Show Connect Info” to see its password.",
+    conn2: "In LibreShard on the PC → Connectors, turn on OBS Studio and paste that password in its Settings. The header here then says “OBS connected”.",
+    conn3: "Record, Stream, Save replay and the scenes work at once and light up with OBS’s state. For Microphone and Desktop audio, in LibreShard on the PC → Shards → Stream Control → Actions, pick Connector… → OBS Studio → Mute/unmute an audio source.",
+    keysTitle: "With keys",
     title: 'Stream Control', record: 'Record', stream: 'Stream', replay: 'Save replay', mic: 'Microphone',
     desktop: 'Desktop audio', scene: 'Scene {n}', scenes: 'Scenes', setup: 'Set up',
     setupTitle: 'Set up OBS Studio', keysFor: 'Key set: {name}.',
@@ -13,6 +19,12 @@ window.SHARD_STRINGS = {
     oMic: 'Mic/Aux → Mute + Unmute', oDesktop: 'Desktop Audio → Mute + Unmute', oScene: 'Scene {n} → Switch to scene',
   },
   es: {
+    viaObs: "OBS conectado",
+    connTitle: "Con el conector de OBS (recomendado)",
+    conn1: "En OBS, abre Herramientas → Ajustes del servidor WebSocket (WebSocket Server Settings), activa “Habilitar servidor WebSocket” y pulsa “Mostrar información de conexión” para ver su contraseña.",
+    conn2: "En LibreShard en la PC → Conectores, activa OBS Studio y pega esa contraseña en sus Ajustes. Entonces la cabecera de aquí dice “OBS conectado”.",
+    conn3: "Grabar, Emitir, Guardar repetición y las escenas funcionan al momento y se iluminan con el estado de OBS. Para Micrófono y Audio del escritorio, en LibreShard en la PC → Shards → Stream Control → Acciones, elige Conector… → OBS Studio → Silenciar/activar un audio.",
+    keysTitle: "Con teclas",
     title: 'Stream Control', record: 'Grabar', stream: 'Emitir', replay: 'Guardar repetición', mic: 'Micrófono',
     desktop: 'Audio del escritorio', scene: 'Escena {n}', scenes: 'Escenas', setup: 'Configurar',
     setupTitle: 'Configurar OBS Studio', keysFor: 'Juego de teclas: {name}.',
@@ -25,6 +37,12 @@ window.SHARD_STRINGS = {
     oMic: 'Mic/Aux → Mute + Unmute', oDesktop: 'Desktop Audio → Mute + Unmute', oScene: 'Scene {n} → Switch to scene',
   },
   fr: {
+    viaObs: "OBS connecté",
+    connTitle: "Avec le connecteur OBS (recommandé)",
+    conn1: "Dans OBS, ouvrez Outils → Paramètres du serveur WebSocket (WebSocket Server Settings), cochez « Activer le serveur WebSocket » et cliquez sur « Afficher les informations de connexion » pour voir son mot de passe.",
+    conn2: "Dans LibreShard sur le PC → Connecteurs, activez OBS Studio et collez ce mot de passe dans ses Réglages. L’en-tête ici indique alors « OBS connecté ».",
+    conn3: "Enregistrer, Diffuser, Enregistrer le replay et les scènes fonctionnent tout de suite et s’allument selon l’état d’OBS. Pour Micro et Audio du bureau, dans LibreShard sur le PC → Shards → Stream Control → Actions, choisissez Connecteur… → OBS Studio → Couper/rétablir une source audio.",
+    keysTitle: "Avec des touches",
     title: "Stream Control",
     record: "Enregistrer",
     stream: "Diffuser",
@@ -50,6 +68,12 @@ window.SHARD_STRINGS = {
     oScene: "Scene {n} → Switch to scene",
   },
   pt: {
+    viaObs: "OBS conectado",
+    connTitle: "Com o conector do OBS (recomendado)",
+    conn1: "No OBS, abra Ferramentas → Configurações do servidor WebSocket (WebSocket Server Settings), marque “Ativar servidor WebSocket” e clique em “Mostrar informações de conexão” para ver a senha.",
+    conn2: "No LibreShard no PC → Conectores, ative o OBS Studio e cole essa senha nas Configurações dele. O cabeçalho aqui passa a dizer “OBS conectado”.",
+    conn3: "Gravar, Transmitir, Salvar replay e as cenas funcionam na hora e acendem com o estado do OBS. Para Microfone e Áudio da área de trabalho, no LibreShard no PC → Shards → Stream Control → Ações, escolha Conector… → OBS Studio → Silenciar/ativar um áudio.",
+    keysTitle: "Com teclas",
     title: "Stream Control",
     record: "Gravar",
     stream: "Transmitir",

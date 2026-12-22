@@ -6,6 +6,26 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-21
+
+For LibreShard 0.8.0, which brings connectors.
+
+### Added
+
+- **OBS's state on the buttons, through LibreShard's OBS connector.** When the connector is
+  connected, Record, Stream, Save replay and the scenes go through it instead of keys: Record and
+  Stream light up while OBS records or streams (with the recording time), the scene buttons are
+  OBS's own scenes with the active one lit, Microphone and Desktop audio show when they're muted,
+  and Save replay dims while the replay buffer is off. The setup sheet explains how to connect it.
+- Its buttons are actions (record, stream, replay, mic, desktop and scene), so each can be changed
+  in the shard's **Actions** on the PC. Microphone and Desktop audio can go to the connector's
+  "Mute/unmute an audio source", with the source picked there.
+
+### Changed
+
+- Needs LibreShard 0.8.0. Without the connector, or while OBS is closed, the buttons press the same
+  keys as before, so nothing changes for a setup made with 1.x.
+
 ## [1.2.0] - 2026-12-15
 
 For LibreShard 0.5.1. The buttons, keys and settings are the same.
@@ -44,6 +64,8 @@ Studio before, they keep working.
 
 Included with LibreShard from 0.1.0 to 0.5.1.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.1...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/obs-v2.0.0...HEAD
+[2.0.0]: https://github.com/libreshard/gallery-shards/compare/obs-v1.2.0...obs-v2.0.0
+[1.2.0]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.1...obs-v1.2.0
 [1.1.1]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.0...obs-v1.1.1
 [1.1.0]: https://github.com/libreshard/gallery-shards/releases/tag/obs-v1.1.0

@@ -20,8 +20,9 @@ Install them from the app (**Shards → Explore the gallery**) or from each shar
 Shards use the default keyboard shortcuts of their program or game, so there's nothing to change
 there. The exception is a program with no default shortcuts, such as OBS Studio: Stream Control
 walks you through giving it its keys, once.
-Shards never read the program's state, so a switch on the tablet can show the wrong state if you
-change it with the keyboard or mouse (see each shard's notes).
+Shards with keys never read the program's state, so a switch on the tablet can show the wrong state
+if you change it with the keyboard or mouse (see each shard's notes). Stream Control can also go
+through LibreShard's OBS connector (LibreShard 0.8): then it shows OBS's real state.
 
 ## Two kinds of shard
 

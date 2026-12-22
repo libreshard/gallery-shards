@@ -2,11 +2,13 @@
   "id": "obs",
   "name": "Stream Control",
   "author": "LibreShard",
-  "version": "1.2.0",
-  "minAppVersion": "0.5.1",
+  "version": "2.0.0",
+  "minAppVersion": "0.8.0",
   "icon": "🎬",
-  "description": "Record, stream, save replays, mute audio and switch scenes in OBS Studio, with any app in front",
-  "tags": ["streaming"],
+  "description": "Record, stream, save replays, mute audio and switch scenes in OBS Studio, with any app in front. With the OBS connector, the buttons show what OBS is doing",
+  "tags": [
+    "streaming"
+  ],
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/obs",
   "settings": [
@@ -137,7 +139,84 @@
       }
     }
   ],
+  "actions": [
+    {
+      "id": "record",
+      "label": {
+        "en": "Start/stop recording",
+        "es": "Grabar/parar",
+        "fr": "Démarrer/arrêter l'enregistrement",
+        "pt": "Iniciar/parar gravação"
+      },
+      "default": {
+        "connector": "obs",
+        "action": "record.toggle"
+      }
+    },
+    {
+      "id": "stream",
+      "label": {
+        "en": "Start/stop streaming",
+        "es": "Emitir/parar",
+        "fr": "Démarrer/arrêter le stream",
+        "pt": "Iniciar/parar transmissão"
+      },
+      "default": {
+        "connector": "obs",
+        "action": "stream.toggle"
+      }
+    },
+    {
+      "id": "replay",
+      "label": {
+        "en": "Save replay",
+        "es": "Guardar la repetición",
+        "fr": "Enregistrer le replay",
+        "pt": "Salvar replay"
+      },
+      "default": {
+        "connector": "obs",
+        "action": "replay.save"
+      }
+    },
+    {
+      "id": "mic",
+      "label": {
+        "en": "Mute/unmute the microphone",
+        "es": "Silenciar/activar el micrófono",
+        "fr": "Couper/rétablir le micro",
+        "pt": "Silenciar/ativar o microfone"
+      }
+    },
+    {
+      "id": "desktop",
+      "label": {
+        "en": "Mute/unmute desktop audio",
+        "es": "Silenciar/activar el audio del escritorio",
+        "fr": "Couper/rétablir l'audio du bureau",
+        "pt": "Silenciar/ativar o áudio da área de trabalho"
+      }
+    },
+    {
+      "id": "scene",
+      "label": {
+        "en": "Switch scene",
+        "es": "Cambiar de escena",
+        "fr": "Changer de scène",
+        "pt": "Trocar de cena"
+      },
+      "kind": "value",
+      "options": true,
+      "default": {
+        "connector": "obs",
+        "action": "scene"
+      }
+    }
+  ],
   "permissions": {
+    "connectors": [
+      "obs"
+    ],
     "keys": [
       "ctrl+shift+f18",
       "ctrl+shift+f19",
