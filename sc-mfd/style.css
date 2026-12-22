@@ -582,6 +582,8 @@ body.compact #pages { overflow-y: auto; }
 /* A lit button: its side light on, like a bezel button whose system is on */
 .mfd-btn.lit { --edge: color-mix(in srgb, var(--ink) 80%, transparent); }
 .mfd-btn.lit::after { opacity: 1; box-shadow: 0 0 6px var(--ink); }
+/* Dimmed: the game ignores it right now (flight mode outside NAV), but it can still be tapped */
+.mfd-btn.dim { opacity: 0.45; }
 .mfd-btn.lit .lbl { color: var(--ink); }
 .dense .mfd-btn.lit::after { display: block; left: 30%; right: 30%; top: 3px; bottom: auto; width: auto; height: 2px; }
 .cbtn.lit::after { opacity: 1; }
@@ -598,28 +600,29 @@ body.compact #pages { overflow-y: auto; }
 /* The ship's status: once the connector has connected. Its size never changes with the data, so
    the buttons under it stay put. */
 body:not(.tlm-seen) .is-status { display: none; }
-.sts { position: relative; display: grid; gap: 10px; }
+.sts { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .sts-ship { display: flex; align-items: baseline; gap: 8px; height: 1.3em; white-space: nowrap; overflow: hidden; }
 .sts-ship b, .sts-ship span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .sts-ship b { flex: 0 1 auto; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary); }
 .sts-ship span { flex: 0 100 auto; font-size: 0.7rem; opacity: 0.6; }
-.sts-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* Three per row, or two on a narrow screen: the screen's width decides, never the values */
+.sts-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 6px; }
 .gauge, .face {
-  display: flex; align-items: baseline; gap: 5px; padding: 5px 8px;
+  display: flex; align-items: baseline; gap: 5px; padding: 5px 8px; min-width: 0; overflow: hidden;
   background: color-mix(in srgb, var(--primary) 8%, transparent); border-left: 2px solid var(--border);
 }
-.gauge b, .face b { margin-left: auto; font: 700 1.05rem var(--mono); }
+.gauge b, .face b { margin-left: auto; font: 700 1.05rem var(--mono); white-space: nowrap; }
 .gauge small { font-size: 0.6rem; opacity: 0.6; min-width: 1.6em; }
 .g-l { font: 700 0.62rem var(--mono); letter-spacing: 1px; opacity: 0.7; }
 .sts-bars { display: grid; gap: 5px; }
-.bar { display: grid; grid-template-columns: 3.6em 1fr 3.4em; align-items: center; gap: 8px; }
+.bar { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) minmax(3.4em, auto); align-items: center; gap: 8px; }
 .bar b { font: 700 0.8rem var(--mono); text-align: right; }
 .bar-track { height: 8px; background: color-mix(in srgb, var(--primary) 12%, transparent); }
 .bar-fill { display: block; height: 100%; width: 0; background: var(--primary); transition: width 0.3s; }
 .bar-fill.low { background: var(--warn); }
-.sts-faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sts-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .face b { font-size: 0.85rem; }
-.sts-warn { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.sts-warn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .ann {
   padding: 5px 0; text-align: center; font: 700 0.66rem var(--mono); letter-spacing: 1px;
   border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); opacity: 0.35;

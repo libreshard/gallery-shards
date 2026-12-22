@@ -6,6 +6,24 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-22
+
+For LibreShard 0.8.0, like 4.0.0. The control profile is the same.
+
+### Fixed
+
+- When the MFD shows four columns, the Ship Status box was wider than its screen and its right
+  edge was cut off (the bars' percentages, the shield faces and the ship's maker). There, its
+  instruments now go two per row.
+
+### Changed
+
+- With Game Telemetry, **FLIGHT** (operator mode) is dimmed while the ship is in SCM: the game
+  only has flight mode in NAV, and in SCM it ignores the button. It can still be tapped. The
+  operator mode screen says so too.
+- The settings say again that buttons through Game Telemetry work with the game in the
+  background, now that it's been tried with the game.
+
 ## [4.0.0] - 2026-12-21
 
 For LibreShard 0.8.0. Game Telemetry needs LibreShard 0.8.1 and the Star Citizen connector. The

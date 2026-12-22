@@ -116,6 +116,13 @@ window.MFD_TELEMETRY = {
     v_weapon_staggered_fire_toggle: (s) => s['weapons.staggered'],
   },
 
+  // The game's action name → when its button is dimmed (it still works): the game takes the action
+  // but ignores it in that state. Flight mode only exists in NAV master mode (tried in 5.0: in SCM the
+  // game answers OK and stays in guns or scan).
+  dim: {
+    v_set_flight_mode: (s) => s['ship.mode'] === 'scm',
+  },
+
   // The game's action name → a number shown on its button
   count: {
     v_weapon_countermeasure_decoy_launch: (s) => s['cm.decoys'],
