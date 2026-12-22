@@ -62,6 +62,7 @@ const OPERATOR = {
     { l: 'SALVAGE', k: 'rctrl+f7', a: 'seat_general/v_set_salvage_mode', i: 'salvage', bind: true },
     { l: 'NEXT MODE', k: 'rctrl+f8', a: 'seat_general/v_operator_mode_cycle_forward', bind: true, mouse: 'mouse3', span: 2 },
   ],
+  note: 'note.ops',
 };
 
 const LANDING = {

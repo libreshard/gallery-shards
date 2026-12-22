@@ -601,6 +601,8 @@ function renderLive() {
     const g = btn.dataset.game;
     const lit = TLM.lit[g];
     btn.classList.toggle('lit', on && !!lit && lit(s) === true);
+    const dim = TLM.dim[g];
+    btn.classList.toggle('dim', on && !!dim && dim(s) === true);
     const count = TLM.count[g];
     const val = btn.querySelector('.val');
     if (count && val) val.textContent = on && typeof count(s) === 'number' ? String(count(s)) : '';

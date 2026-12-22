@@ -86,8 +86,8 @@ const used = new Set(buttons.filter((b) => !b.hold).map((b) => b.a.split('/')[1]
 const unused = Object.keys(T.actions).filter((g) => !used.has(g));
 if (unused.length) throw new Error(`telemetry.js has actions no tap button uses: ${unused.join(', ')}`);
 const games = new Set(buttons.map((b) => b.a.split('/')[1]));
-const stray = [...Object.keys(T.lit), ...Object.keys(T.count)].filter((g) => !games.has(g));
-if (stray.length) throw new Error(`telemetry.js lights or counts actions no button has: ${stray.join(', ')}`);
+const stray = [...Object.keys(T.lit), ...Object.keys(T.dim), ...Object.keys(T.count)].filter((g) => !games.has(g));
+if (stray.length) throw new Error(`telemetry.js lights, dims or counts actions no button has: ${stray.join(', ')}`);
 const seen = new Set();
 manifest.actions = [];
 for (const g of Object.keys(T.actions)) {
