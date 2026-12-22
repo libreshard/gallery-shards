@@ -27,6 +27,9 @@ screens.
 - **Your layout:** reorder each tab's sections by dragging them, pick a text size and a color theme.
   Everything is saved on the tablet.
 - **Only in the game:** LibreShard only presses its keys while the game is the app in front.
+- **Game Telemetry (optional):** with the game's own telemetry, buttons light up with your ship's
+  state, a Ship Status screen shows its instruments and warnings, and many buttons work without key
+  bindings. See [Game Telemetry](#game-telemetry).
 - English and Spanish.
 
 ## Requirements
@@ -35,6 +38,8 @@ screens.
   from the gallery), on Windows.
 - The game (4.x) with its **default keybindings**. The buttons press the game's default keys; if
   you changed yours, edit `layout.js` (see [Customizing](#customizing)).
+- For Game Telemetry, which is optional: the game 5.0 or newer, LibreShard 0.8.1 or newer and the
+  [Star Citizen connector](https://github.com/libreshard/sc-connector).
 
 ## Install
 
@@ -57,18 +62,53 @@ shard presses free combos for them (with **Right Ctrl** or **Right Alt**), and t
 The profile only adds those bindings; every other action keeps its default key. The shard's settings
 (the gear in its top bar) repeat these steps.
 
+## Game Telemetry
+
+Since 5.0 the game can share your ship's state with tools on your PC (Game Telemetry). With the
+[Star Citizen connector](https://github.com/libreshard/sc-connector) for LibreShard, the MFD uses it:
+
+- **Lit buttons:** lights, landing gear, power, doors, flight assists, master mode, operator mode,
+  gimbals and more light up while they're on.
+- **Ship Status:** a screen at the top of the Flight, Combat and Vehicle tabs (and at the end of
+  Mining and Salvage) with speed, altitude, heading, G, hull, shields by face, fuel, boost and the
+  ship's warning lights.
+- **Countermeasures left** on the decoy and noise buttons, and the **quantum drive's** state, spool,
+  ETA and destination under its button.
+- **Buttons without key bindings:** 57 buttons (lights, doors, gear, power, modes, mining and
+  salvage heads…) go to the game through the connector and show **TLM** instead of a key. Held
+  buttons, firing, targeting and missiles keep their keys: the game doesn't offer them to
+  telemetry. Without the connector, or while the game is closed, every button uses its key again.
+- **The tab follows the game:** it switches to Flight, Combat, Vehicle or On foot when you sit down,
+  stand up or change operator mode. A tab you pick by hand stays until that changes.
+
+To set it up, install the connector and follow
+[its steps](https://github.com/libreshard/sc-connector#set-it-up). When you install or update the
+MFD, LibreShard asks you to let it read the connector and to approve its game actions. The **TLM**
+light in the top bar shows whether it's connected; tap it for the details. In the shard's settings
+you can turn off **Buttons through Game Telemetry** (for example, if **Game Telemetry Actions** is
+off in the game) and **Follow the game**.
+
+The MFD never runs a game action by itself: only when you tap a button. It reads the telemetry
+only to draw it, keeps nothing and sends nothing anywhere. The connector's
+[data notes](https://github.com/libreshard/sc-connector#your-data) say what it reads and where it
+goes. This is an unofficial tool, neither endorsed nor supported by RSI or Cloud Imperium Games;
+it's free and always will be. Questions and problems: **libreshard@gmail.com** or an
+[issue](https://github.com/libreshard/gallery-shards/issues).
+
 ## Customizing
 
 Everything lives in plain files; no build step is needed to change buttons:
 
 - `layout.js`: every screen and button (label, key, game action, icon, hold/guard).
+- `telemetry.js`: which buttons go through the connector, which light up and what they show, and
+  the tab for each thing you do in the game.
 - `compact.js`: the minimal mode's grid, built from buttons in `layout.js`.
 - `tools/icons.js`: the icon set.
 
 After editing, run from this folder (Node.js 22 or newer):
 
 ```bash
-node tools/build-profile.js   # regenerates LibreShard_MFD.xml and the manifest's keys
+node tools/build-profile.js   # regenerates LibreShard_MFD.xml and the manifest's keys and actions
 node tools/check-compact.js   # checks the minimal mode (add --map to draw its grids)
 node tools/build-icons.js     # rebuilds icons.css after changing tools/icons.js
 node tools/check.js           # all the checks, as the gallery's build runs them

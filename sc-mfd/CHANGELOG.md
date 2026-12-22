@@ -6,6 +6,37 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-21
+
+For LibreShard 0.8.0. Game Telemetry needs LibreShard 0.8.1 and the Star Citizen connector. The
+control profile is the same: there's no need to import it again.
+
+### Added
+
+- **Game Telemetry, through the Star Citizen connector (optional).** With the game 5.0's own
+  telemetry and the [Star Citizen connector](https://github.com/libreshard/sc-connector) for
+  LibreShard, the MFD shows your ship's state:
+  - Buttons light up while their system is on: lights, landing gear, power, doors, flight assists,
+    master mode, operator mode, gimbals and more.
+  - A **Ship Status** screen with speed, altitude, heading, G, hull, shields by face, fuel, boost and
+    the ship's warning lights. It's at the top of the Flight, Combat and Vehicle tabs and at the end
+    of Mining and Salvage, and only appears once the game has connected.
+  - Countermeasures left on the decoy and noise buttons, and the quantum drive's state, spool, ETA
+    and destination under its button.
+- **Buttons without key bindings:** while the connector is connected, 57 buttons go to the game
+  through it and show **TLM** instead of their key. Held buttons, firing, targeting and missiles keep
+  their keys. Each of these buttons is an action that can be changed in the shard's **Actions** on
+  the PC.
+- **The tab follows the game:** it switches to Flight, Combat, Vehicle or On foot when you sit down,
+  stand up or change operator mode. A tab picked by hand stays until that changes.
+- A **TLM** light in the top bar, and a Game Telemetry section in the settings with the connection's
+  state and switches for **Buttons through Game Telemetry** and **Follow the game**.
+
+### Changed
+
+- Needs LibreShard 0.8.0. Without the connector, or while the game is closed, every button presses
+  the same keys as before.
+
 ## [3.3.0] - 2026-12-15
 
 For LibreShard 0.1.0 (0.5.0 to install it from the gallery). The control profile is the same:

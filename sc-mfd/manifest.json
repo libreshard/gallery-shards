@@ -2,12 +2,12 @@
   "id": "sc-mfd",
   "name": "SC MFD",
   "author": "LibreShard",
-  "version": "3.3.0",
-  "minAppVersion": "0.1.0",
+  "version": "4.0.0",
+  "minAppVersion": "0.8.0",
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/sc-mfd",
   "icon": "🚀",
-  "description": "Cockpit MFD for SC 4.x: flight, combat, mining, salvage, on foot, social and vehicles",
+  "description": "Cockpit MFD for SC: flight, combat, mining, salvage, on foot, social and vehicles. With Game Telemetry, it shows your ship's state",
   "tags": [
     "games"
   ],
@@ -189,6 +189,1094 @@
       "rctrl+rbracket",
       "rctrl+backslash",
       "space"
+    ],
+    "connectors": [
+      "star-citizen"
     ]
-  }
+  },
+  "actions": [
+    {
+      "id": "game.ship.flight-ready",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Flight ready",
+        "es": "Preparar para el vuelo",
+        "fr": "Prêt au vol",
+        "pt": "Pronto para voo"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "ship.flight-ready"
+      }
+    },
+    {
+      "id": "game.lights.toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Lights on/off",
+        "es": "Encender/apagar luces",
+        "fr": "Allumer/éteindre les phares",
+        "pt": "Ligar/desligar luzes"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "lights.toggle"
+      }
+    },
+    {
+      "id": "game.night-vision.toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Night vision on/off",
+        "es": "Activar/desactivar visión nocturna",
+        "fr": "Activer/désactiver la vision nocturne",
+        "pt": "Ligar/desligar visão noturna"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "night-vision.toggle"
+      }
+    },
+    {
+      "id": "game.ports.lock-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Lock/unlock ports",
+        "es": "Bloquear/desbloquear puertos",
+        "fr": "Verrouiller/déverrouiller les ports",
+        "pt": "Trancar/destrancar portas de componentes"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "ports.lock-toggle"
+      }
+    },
+    {
+      "id": "game.master-mode.scm",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "SCM mode",
+        "es": "Modo SCM",
+        "fr": "Mode SCM",
+        "pt": "Modo SCM"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "master-mode.scm"
+      }
+    },
+    {
+      "id": "game.master-mode.nav",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "NAV mode",
+        "es": "Modo NAV",
+        "fr": "Mode NAV",
+        "pt": "Modo NAV"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "master-mode.nav"
+      }
+    },
+    {
+      "id": "game.flight.decoupled-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Coupled/decoupled",
+        "es": "Acoplado/desacoplado",
+        "fr": "Couplé/découplé",
+        "pt": "Acoplado/desacoplado"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.decoupled-toggle"
+      }
+    },
+    {
+      "id": "game.flight.throttle-mode",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Switch throttle mode",
+        "es": "Cambiar modo de acelerador",
+        "fr": "Changer le mode des gaz",
+        "pt": "Alternar modo do acelerador"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.throttle-mode"
+      }
+    },
+    {
+      "id": "game.flight.speed-limiter-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Speed limiter on/off",
+        "es": "Activar/desactivar limitador",
+        "fr": "Activer/désactiver le limiteur",
+        "pt": "Ligar/desligar limitador"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.speed-limiter-toggle"
+      }
+    },
+    {
+      "id": "game.flight.esp-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "ESP on/off",
+        "es": "Activar/desactivar ESP",
+        "fr": "Activer/désactiver l'ESP",
+        "pt": "Ligar/desligar ESP"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.esp-toggle"
+      }
+    },
+    {
+      "id": "game.flight.gsafe-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "G-Safe on/off",
+        "es": "Activar/desactivar G-Safe",
+        "fr": "Activer/désactiver le G-Safe",
+        "pt": "Ligar/desligar G-Safe"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.gsafe-toggle"
+      }
+    },
+    {
+      "id": "game.transform.cycle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Transform",
+        "es": "Transformar",
+        "fr": "Transformer",
+        "pt": "Transformar"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "transform.cycle"
+      }
+    },
+    {
+      "id": "game.flight.gmeter-reset",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Reset G-meter peak",
+        "es": "Reiniciar pico de G",
+        "fr": "Réinitialiser le pic de G",
+        "pt": "Zerar pico de G"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "flight.gmeter-reset"
+      }
+    },
+    {
+      "id": "game.comms.atc",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Request landing",
+        "es": "Pedir aterrizaje",
+        "fr": "Demander l'atterrissage",
+        "pt": "Pedir pouso"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "comms.atc"
+      }
+    },
+    {
+      "id": "game.vtol.toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "VTOL on/off",
+        "es": "Activar/desactivar VTOL",
+        "fr": "Activer/désactiver le VTOL",
+        "pt": "Ligar/desligar VTOL"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "vtol.toggle"
+      }
+    },
+    {
+      "id": "game.comms.docking",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Request docking",
+        "es": "Pedir atraque",
+        "fr": "Demander l'amarrage",
+        "pt": "Pedir acoplamento"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "comms.docking"
+      }
+    },
+    {
+      "id": "game.comms.hail",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Hail target",
+        "es": "Llamar al objetivo",
+        "fr": "Héler la cible",
+        "pt": "Chamar o alvo"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "comms.hail"
+      }
+    },
+    {
+      "id": "game.power.weapons-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Weapons power on/off",
+        "es": "Energía de armas sí/no",
+        "fr": "Alimentation armes oui/non",
+        "pt": "Energia das armas sim/não"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "power.weapons-toggle"
+      }
+    },
+    {
+      "id": "game.power.engines-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Engines power on/off",
+        "es": "Energía de motores sí/no",
+        "fr": "Alimentation moteurs oui/non",
+        "pt": "Energia dos motores sim/não"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "power.engines-toggle"
+      }
+    },
+    {
+      "id": "game.power.shields-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Shields power on/off",
+        "es": "Energía de escudos sí/no",
+        "fr": "Alimentation boucliers oui/non",
+        "pt": "Energia dos escudos sim/não"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "power.shields-toggle"
+      }
+    },
+    {
+      "id": "game.power.toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Power on/off",
+        "es": "Encender/apagar energía",
+        "fr": "Allumer/éteindre l'alimentation",
+        "pt": "Ligar/desligar energia"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "power.toggle"
+      }
+    },
+    {
+      "id": "game.doors.open",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Open doors",
+        "es": "Abrir puertas",
+        "fr": "Ouvrir les portes",
+        "pt": "Abrir portas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "doors.open"
+      }
+    },
+    {
+      "id": "game.doors.close",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Close doors",
+        "es": "Cerrar puertas",
+        "fr": "Fermer les portes",
+        "pt": "Fechar portas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "doors.close"
+      }
+    },
+    {
+      "id": "game.doors.unlock",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Unlock doors",
+        "es": "Desbloquear puertas",
+        "fr": "Déverrouiller les portes",
+        "pt": "Destrancar portas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "doors.unlock"
+      }
+    },
+    {
+      "id": "game.doors.lock",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Lock doors",
+        "es": "Bloquear puertas",
+        "fr": "Verrouiller les portes",
+        "pt": "Trancar portas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "doors.lock"
+      }
+    },
+    {
+      "id": "game.scan.focus-up",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Scan focus up",
+        "es": "Aumentar foco de escaneo",
+        "fr": "Augmenter la focale du scan",
+        "pt": "Aumentar foco da varredura"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "scan.focus-up"
+      }
+    },
+    {
+      "id": "game.scan.focus-down",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Scan focus down",
+        "es": "Reducir foco de escaneo",
+        "fr": "Réduire la focale du scan",
+        "pt": "Diminuir foco da varredura"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "scan.focus-down"
+      }
+    },
+    {
+      "id": "game.mode.flight",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Flight mode",
+        "es": "Modo vuelo",
+        "fr": "Mode vol",
+        "pt": "Modo voo"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.flight"
+      }
+    },
+    {
+      "id": "game.mode.guns",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Guns mode",
+        "es": "Modo armas",
+        "fr": "Mode armes",
+        "pt": "Modo armas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.guns"
+      }
+    },
+    {
+      "id": "game.mode.scan",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Scan mode",
+        "es": "Modo escaneo",
+        "fr": "Mode scan",
+        "pt": "Modo varredura"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.scan"
+      }
+    },
+    {
+      "id": "game.mode.quantum",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Quantum mode",
+        "es": "Modo cuántico",
+        "fr": "Mode quantique",
+        "pt": "Modo quântico"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.quantum"
+      }
+    },
+    {
+      "id": "game.mode.mining",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Mining mode",
+        "es": "Modo minería",
+        "fr": "Mode minage",
+        "pt": "Modo mineração"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.mining"
+      }
+    },
+    {
+      "id": "game.mode.salvage",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Salvage mode",
+        "es": "Modo rescate",
+        "fr": "Mode récupération",
+        "pt": "Modo salvamento"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.salvage"
+      }
+    },
+    {
+      "id": "game.mode.next",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Next operator mode",
+        "es": "Siguiente modo de operador",
+        "fr": "Mode opérateur suivant",
+        "pt": "Próximo modo de operador"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.next"
+      }
+    },
+    {
+      "id": "game.player.mobiglas",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "mobiGlas",
+        "es": "mobiGlas",
+        "fr": "mobiGlas",
+        "pt": "mobiGlas"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "player.mobiglas"
+      }
+    },
+    {
+      "id": "game.player.starmap",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Star map",
+        "es": "Mapa estelar",
+        "fr": "Carte stellaire",
+        "pt": "Mapa estelar"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "player.starmap"
+      }
+    },
+    {
+      "id": "game.weapons.gimbals-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Lock/unlock gimbals",
+        "es": "Bloquear/desbloquear cardanes",
+        "fr": "Verrouiller/déverrouiller les cardans",
+        "pt": "Travar/destravar cardans"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "weapons.gimbals-toggle"
+      }
+    },
+    {
+      "id": "game.weapons.staggered-toggle",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Staggered fire on/off",
+        "es": "Disparo escalonado sí/no",
+        "fr": "Tir échelonné oui/non",
+        "pt": "Disparo escalonado sim/não"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "weapons.staggered-toggle"
+      }
+    },
+    {
+      "id": "game.mining.permanent-modifier",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Permanent modifier",
+        "es": "Modificador permanente",
+        "fr": "Modificateur permanent",
+        "pt": "Modificador permanente"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mining.permanent-modifier"
+      }
+    },
+    {
+      "id": "game.mining.module-1",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Module 1",
+        "es": "Módulo 1",
+        "fr": "Module 1",
+        "pt": "Módulo 1"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mining.module-1"
+      }
+    },
+    {
+      "id": "game.mining.module-2",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Module 2",
+        "es": "Módulo 2",
+        "fr": "Module 2",
+        "pt": "Módulo 2"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mining.module-2"
+      }
+    },
+    {
+      "id": "game.mining.module-3",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Module 3",
+        "es": "Módulo 3",
+        "fr": "Module 3",
+        "pt": "Módulo 3"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mining.module-3"
+      }
+    },
+    {
+      "id": "game.mining.jettison",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Jettison volatile cargo",
+        "es": "Soltar carga volátil",
+        "fr": "Larguer la cargaison volatile",
+        "pt": "Ejetar carga volátil"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mining.jettison"
+      }
+    },
+    {
+      "id": "game.salvage.gimbal-mode",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Switch gimbal mode",
+        "es": "Cambiar modo de cardán",
+        "fr": "Changer le mode de cardan",
+        "pt": "Alternar modo do cardan"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.gimbal-mode"
+      }
+    },
+    {
+      "id": "game.salvage.gimbal-reset",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Reset gimbal",
+        "es": "Centrar cardán",
+        "fr": "Recentrer le cardan",
+        "pt": "Centralizar cardan"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.gimbal-reset"
+      }
+    },
+    {
+      "id": "game.salvage.spacing-up",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Wider beam spacing",
+        "es": "Más separación de haces",
+        "fr": "Écarter les faisceaux",
+        "pt": "Afastar feixes"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.spacing-up"
+      }
+    },
+    {
+      "id": "game.salvage.spacing-down",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Narrower beam spacing",
+        "es": "Menos separación de haces",
+        "fr": "Rapprocher les faisceaux",
+        "pt": "Aproximar feixes"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.spacing-down"
+      }
+    },
+    {
+      "id": "game.salvage.focus-all",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Focus all heads",
+        "es": "Enfocar todos los cabezales",
+        "fr": "Viser avec toutes les têtes",
+        "pt": "Focar todas as cabeças"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.focus-all"
+      }
+    },
+    {
+      "id": "game.salvage.focus-left",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Focus left head",
+        "es": "Enfocar cabezal izquierdo",
+        "fr": "Viser avec la tête gauche",
+        "pt": "Focar cabeça esquerda"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.focus-left"
+      }
+    },
+    {
+      "id": "game.salvage.focus-right",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Focus right head",
+        "es": "Enfocar cabezal derecho",
+        "fr": "Viser avec la tête droite",
+        "pt": "Focar cabeça direita"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.focus-right"
+      }
+    },
+    {
+      "id": "game.salvage.focus-fracture",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Focus fracture head",
+        "es": "Enfocar cabezal de fractura",
+        "fr": "Viser avec la tête de fracture",
+        "pt": "Focar cabeça de fratura"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.focus-fracture"
+      }
+    },
+    {
+      "id": "game.salvage.focus-disintegrate",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Focus disintegration head",
+        "es": "Enfocar cabezal de desintegración",
+        "fr": "Viser avec la tête de désintégration",
+        "pt": "Focar cabeça de desintegração"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.focus-disintegrate"
+      }
+    },
+    {
+      "id": "game.salvage.modifier-left",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Next modifier (left)",
+        "es": "Siguiente modificador (izquierdo)",
+        "fr": "Modificateur suivant (gauche)",
+        "pt": "Próximo modificador (esquerdo)"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.modifier-left"
+      }
+    },
+    {
+      "id": "game.salvage.modifier-right",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Next modifier (right)",
+        "es": "Siguiente modificador (derecho)",
+        "fr": "Modificateur suivant (droit)",
+        "pt": "Próximo modificador (direito)"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "salvage.modifier-right"
+      }
+    },
+    {
+      "id": "game.player.flashlight",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Flashlight on/off",
+        "es": "Encender/apagar linterna",
+        "fr": "Allumer/éteindre la lampe",
+        "pt": "Ligar/desligar lanterna"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "player.flashlight"
+      }
+    },
+    {
+      "id": "game.player.helmet",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Helmet on/off",
+        "es": "Ponerse/quitarse el casco",
+        "fr": "Mettre/retirer le casque",
+        "pt": "Colocar/tirar capacete"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "player.helmet"
+      }
+    },
+    {
+      "id": "game.player.visor-wipe",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Wipe visor",
+        "es": "Limpiar visor",
+        "fr": "Essuyer la visière",
+        "pt": "Limpar viseira"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "player.visor-wipe"
+      }
+    }
+  ]
 }

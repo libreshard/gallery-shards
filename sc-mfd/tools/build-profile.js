@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Generates the game's control profile (LibreShard_MFD.xml) and the manifest's
-// permissions.keys from layout.js. Usage, from the shard's folder:  node tools/build-profile.js
+// Generates the game's control profile (LibreShard_MFD.xml) and, in the manifest, permissions.keys
+// from layout.js and the Star Citizen connector's actions from telemetry.js. Usage, from the shard's
+// folder:  node tools/build-profile.js
 //
 // The profile only binds the actions marked bind: true (the ones with no default key); every other
 // action keeps its default key. It's imported in the game from Options → Keybindings → Control Profiles.
@@ -11,6 +12,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const window = {};
 new Function('window', fs.readFileSync(path.join(root, 'layout.js'), 'utf8'))(window);
+new Function('window', fs.readFileSync(path.join(root, 'telemetry.js'), 'utf8'))(window);
 
 // LibreShard key name (keys.js) → the game's key name
 const SC_KEY = {
@@ -75,6 +77,27 @@ fs.writeFileSync(path.join(root, 'LibreShard_MFD.xml'), out.join('\n'));
 const manifestPath = path.join(root, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 manifest.permissions.keys = [...new Set(buttons.map((b) => b.k.toLowerCase()))];
+
+// The connector's actions the tap buttons use (telemetry.js), each approved once as the connector's,
+// and the connector's state for the lights. A connector default needs LibreShard 0.8.0.
+const T = window.MFD_TELEMETRY;
+const GROUP = { en: 'Game Telemetry', es: 'Telemetría del juego', fr: 'Télémétrie du jeu', pt: 'Telemetria do jogo' };
+const used = new Set(buttons.filter((b) => !b.hold).map((b) => b.a.split('/')[1]).filter((g) => T.actions[g]));
+const unused = Object.keys(T.actions).filter((g) => !used.has(g));
+if (unused.length) throw new Error(`telemetry.js has actions no tap button uses: ${unused.join(', ')}`);
+const games = new Set(buttons.map((b) => b.a.split('/')[1]));
+const stray = [...Object.keys(T.lit), ...Object.keys(T.count)].filter((g) => !games.has(g));
+if (stray.length) throw new Error(`telemetry.js lights or counts actions no button has: ${stray.join(', ')}`);
+const seen = new Set();
+manifest.actions = [];
+for (const g of Object.keys(T.actions)) {
+  const [action, label] = T.actions[g];
+  const id = T.prefix + action;
+  if (seen.has(id)) continue;
+  seen.add(id);
+  manifest.actions.push({ id, group: GROUP, label, default: { connector: T.connector, action } });
+}
+manifest.permissions.connectors = [T.connector];
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
-console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys`);
+console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys, ${manifest.actions.length} connector actions`);
