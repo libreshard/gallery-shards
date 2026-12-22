@@ -5,7 +5,7 @@
   "version": "2.0.0",
   "minAppVersion": "0.8.0",
   "icon": "🎬",
-  "description": "Record, stream, save replays, mute audio and switch scenes in OBS Studio, with any app in front. With the OBS connector the buttons show what OBS is doing; without it they press keys",
+  "description": "Record, stream, save replays, mute audio and switch scenes in OBS Studio, with any app in front. With the OBS connector, the buttons show what OBS is doing",
   "tags": [
     "streaming"
   ],

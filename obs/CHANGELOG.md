@@ -6,7 +6,9 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-Version 2.0.0, for LibreShard 0.8.0, which brings connectors.
+## [2.0.0] - 2026-12-21
+
+For LibreShard 0.8.0, which brings connectors.
 
 ### Added
 
@@ -62,6 +64,8 @@ Studio before, they keep working.
 
 Included with LibreShard from 0.1.0 to 0.5.1.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.1...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/obs-v2.0.0...HEAD
+[2.0.0]: https://github.com/libreshard/gallery-shards/compare/obs-v1.2.0...obs-v2.0.0
+[1.2.0]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.1...obs-v1.2.0
 [1.1.1]: https://github.com/libreshard/gallery-shards/compare/obs-v1.1.0...obs-v1.1.1
 [1.1.0]: https://github.com/libreshard/gallery-shards/releases/tag/obs-v1.1.0
