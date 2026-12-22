@@ -566,3 +566,83 @@ body.compact #pages { overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) {
   .cpage.active { animation: none; }
 }
+
+/* ---------- GAME TELEMETRY (telemetry.js) ---------- */
+/* The indicator in the top bar: dim without the connector, lit while it's connected */
+#tlm-btn { width: auto; gap: 6px; grid-auto-flow: column; padding: 0 10px; margin-left: auto; }
+#tlm-btn ~ #view-btn { margin-left: 0; }
+.tlm-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.35; }
+.tlm-l { font: 700 0.7rem var(--mono); letter-spacing: 1.5px; opacity: 0.55; }
+#tlm-btn[data-state="on"] .tlm-dot { opacity: 1; box-shadow: 0 0 8px currentColor; }
+#tlm-btn[data-state="on"] .tlm-l { opacity: 1; }
+#tlm-btn[data-state="error"] { color: var(--warn); }
+#tlm-btn[data-state="error"] .tlm-dot, #tlm-btn[data-state="error"] .tlm-l { opacity: 1; }
+.set-value { font-size: 0.85rem; color: var(--primary); text-align: right; }
+
+/* A lit button: its side light on, like a bezel button whose system is on */
+.mfd-btn.lit { --edge: color-mix(in srgb, var(--ink) 80%, transparent); }
+.mfd-btn.lit::after { opacity: 1; box-shadow: 0 0 6px var(--ink); }
+.mfd-btn.lit .lbl { color: var(--ink); }
+.dense .mfd-btn.lit::after { display: block; left: 30%; right: 30%; top: 3px; bottom: auto; width: auto; height: 2px; }
+.cbtn.lit::after { opacity: 1; }
+.mfd-btn.lit:active .lbl { color: var(--bg-dark); }
+
+/* A count (countermeasures left) and, for a button that goes through the connector, TLM instead of its key */
+.val { font: 700 0.72rem var(--mono); color: var(--ink); }
+.val:empty { display: none; }
+.kb-api { display: none; font: 700 0.58rem var(--mono); letter-spacing: 1px; color: var(--ink); opacity: 0.75; }
+.via-api .kb { display: none; }
+.via-api .kb-api { display: inline; }
+.mfd-btn:active .val, .mfd-btn:active .kb-api { color: var(--bg-dark); }
+
+/* The ship's status: once the connector has connected. Its size never changes with the data, so
+   the buttons under it stay put. */
+body:not(.tlm-seen) .is-status { display: none; }
+.sts { position: relative; display: grid; gap: 10px; }
+.sts-ship { display: flex; align-items: baseline; gap: 8px; height: 1.3em; white-space: nowrap; overflow: hidden; }
+.sts-ship b, .sts-ship span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sts-ship b { flex: 0 1 auto; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary); }
+.sts-ship span { flex: 0 100 auto; font-size: 0.7rem; opacity: 0.6; }
+.sts-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.gauge, .face {
+  display: flex; align-items: baseline; gap: 5px; padding: 5px 8px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent); border-left: 2px solid var(--border);
+}
+.gauge b, .face b { margin-left: auto; font: 700 1.05rem var(--mono); }
+.gauge small { font-size: 0.6rem; opacity: 0.6; min-width: 1.6em; }
+.g-l { font: 700 0.62rem var(--mono); letter-spacing: 1px; opacity: 0.7; }
+.sts-bars { display: grid; gap: 5px; }
+.bar { display: grid; grid-template-columns: 3.6em 1fr 3.4em; align-items: center; gap: 8px; }
+.bar b { font: 700 0.8rem var(--mono); text-align: right; }
+.bar-track { height: 8px; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.bar-fill { display: block; height: 100%; width: 0; background: var(--primary); transition: width 0.3s; }
+.bar-fill.low { background: var(--warn); }
+.sts-faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.face b { font-size: 0.85rem; }
+.sts-warn { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ann {
+  padding: 5px 0; text-align: center; font: 700 0.66rem var(--mono); letter-spacing: 1px;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); opacity: 0.35;
+}
+.ann[data-state="nominal"] { opacity: 0.8; color: var(--primary); }
+.ann[data-state="minor"], .ann[data-state="minor-flashing"] { opacity: 1; color: var(--bg-dark); background: var(--warn); border-color: var(--warn); }
+.ann[data-state="major"], .ann[data-state="major-flashing"] { opacity: 1; color: #fff; background: var(--danger); border-color: var(--danger); }
+.ann[data-state$="-flashing"] { animation: annBlink 0.5s steps(2, jump-none) infinite; }
+@keyframes annBlink { from { filter: none; } to { filter: brightness(0.45); } }
+.sts-off { display: none; margin: 0; font-size: 0.8rem; opacity: 0.7; }
+.sts.off > :not(.sts-off) { visibility: hidden; }
+.sts.off .sts-off { display: grid; place-items: center; position: absolute; inset: 0; padding: 0 12px; text-align: center; }
+
+/* The quantum drive under its button: two fixed lines, kept (empty) while there's nothing to show */
+body:not(.tlm-seen) .qt-readout { display: none; }
+.qt-readout {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; margin-top: 8px;
+  font: 0.72rem/1.4 var(--mono); letter-spacing: 0.5px; white-space: nowrap;
+}
+.qt-readout[data-state="none"] { visibility: hidden; }
+.qt-readout > * { overflow: hidden; text-overflow: ellipsis; min-width: 0; min-height: 1.4em; }
+.qt-readout b { color: var(--primary); }
+.qt-readout[data-state="aligning"] b, .qt-readout[data-state="traveling"] b { color: var(--warn); }
+.qt-dest { grid-column: 1 / -1; opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) { .ann[data-state$="-flashing"] { animation: none; } }

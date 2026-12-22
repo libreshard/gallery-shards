@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The MFD's commands per game mode (SC 4.10.2).
+// The MFD's commands per game mode (SC 4.10.2), and where the ship's status goes.
 //
 // Each button says which game action it runs (a: 'actionmap/action', names from defaultProfile.xml):
 //  - If the action has a default key, k is that key.
@@ -8,7 +8,10 @@
 // If you change a key here, regenerate the profile and add the key to the manifest's
 // permissions.keys (node tools/build-profile.js does both).
 //
-// Each screen: { title, code, cols, items, note? }   note is a key in strings.js
+// Each screen: { title, code, cols, items, note?, readout?, status? }   note is a key in strings.js;
+// readout: 'quantum' adds the quantum drive's state under the buttons, and status: true makes it the
+// ship's status (instruments and warnings) instead of buttons. Both need the Star Citizen connector
+// (telemetry.js): both stay hidden until it has connected.
 // Each button: { l: label, k: combo, a: action, i?: icon (tools/icons.js),
 //                hold?: true | 'text'  → held while the finger is on it (the game tells tap and hold apart),
 //                guard?: true          → tap once to arm it first (dangerous actions),
@@ -16,6 +19,8 @@
 //                mouse?: 'mouse1'      → default mouse input the profile keeps when it adds the key,
 //                tone?: 'warn' | 'danger', span?: columns }
 // null leaves an empty cell. Labels stay in English, like the game's own controls.
+
+const STATUS = { title: 'SHIP STATUS', code: 'STS', cols: 1, items: [], status: true };
 
 const POWER = {
   title: 'POWER', code: 'PWR', cols: 3,
@@ -92,6 +97,7 @@ window.MFD_LAYOUT = [
   {
     id: 'flight', label: 'FLIGHT',
     screens: [
+      STATUS,
       {
         title: 'SYSTEMS', code: 'SYS', cols: 2,
         items: [
@@ -126,6 +132,7 @@ window.MFD_LAYOUT = [
         items: [
           { l: 'ENGAGE QUANTUM', k: 'rctrl+f11', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', bind: true, mouse: 'mouse1', hold: 'SPOOL', tone: 'warn' },
         ],
+        readout: 'quantum',
         note: 'note.quantum',
       },
       {
@@ -157,6 +164,7 @@ window.MFD_LAYOUT = [
   {
     id: 'combat', label: 'COMBAT',
     screens: [
+      STATUS,
       {
         title: 'TARGETING', code: 'TGT', cols: 3,
         items: [
@@ -260,6 +268,7 @@ window.MFD_LAYOUT = [
       CARGO,
       POWER,
       LANDING,
+      STATUS,
     ],
   },
   {
@@ -307,6 +316,7 @@ window.MFD_LAYOUT = [
       CARGO,
       POWER,
       LANDING,
+      STATUS,
     ],
   },
   {
@@ -449,6 +459,7 @@ window.MFD_LAYOUT = [
   {
     id: 'vehicle', label: 'VEHICLE',
     screens: [
+      STATUS,
       {
         title: 'SYSTEMS', code: 'SYS', cols: 2,
         items: [

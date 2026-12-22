@@ -29,6 +29,9 @@ las pantallas de la cabina.
 - **Tu distribución:** reordena las secciones de cada pestaña arrastrándolas, y elige tamaño de texto y
   tema de color. Todo se guarda en la tablet.
 - **Solo en el juego:** LibreShard solo pulsa sus teclas mientras el juego es la app en primer plano.
+- **Game Telemetry (opcional):** con la telemetría del propio juego, los botones se iluminan con el
+  estado de tu nave, una pantalla de estado muestra sus instrumentos y avisos, y muchos botones
+  funcionan sin asignar teclas. Ver [Game Telemetry](#game-telemetry).
 - Inglés y español.
 
 ## Requisitos
@@ -37,6 +40,8 @@ las pantallas de la cabina.
   instalarlo desde la galería), en Windows.
 - El juego (4.x) con la **asignación de teclas por defecto**. Los botones pulsan las teclas por
   defecto del juego; si cambiaste las tuyas, edita `layout.js` (ver [Personalizar](#personalizar)).
+- Para Game Telemetry, que es opcional: el juego 5.0 o posterior, LibreShard 0.8.1 o posterior y el
+  [conector de Star Citizen](https://github.com/libreshard/sc-connector).
 
 ## Instalación
 
@@ -60,18 +65,55 @@ el perfil de controles incluido, **LibreShard MFD**, las asigna en el juego:
 El perfil solo añade esas asignaciones; las demás acciones conservan su tecla por defecto. Los ajustes
 del shard (el engranaje de su barra superior) repiten estos pasos.
 
+## Game Telemetry
+
+Desde la 5.0, el juego puede compartir el estado de tu nave con herramientas de tu PC (Game
+Telemetry). Con el [conector de Star Citizen](https://github.com/libreshard/sc-connector) para
+LibreShard, el MFD lo usa:
+
+- **Botones iluminados:** luces, tren de aterrizaje, energía, puertas, asistencias de vuelo, modo
+  maestro, modo de operador, cardanes y más se iluminan mientras están activos.
+- **Estado de la nave:** una pantalla arriba de las pestañas Flight, Combat y Vehicle (y al final de
+  Mining y Salvage) con velocidad, altitud, rumbo, G, casco, escudos por cara, combustible, impulso
+  y las luces de aviso de la nave.
+- **Contramedidas restantes** en los botones de señuelo y de ruido, y el estado del **motor
+  cuántico** (carga, ETA y destino) bajo su botón.
+- **Botones sin asignar teclas:** 57 botones (luces, puertas, tren, energía, modos, cabezales de
+  minería y salvamento…) van al juego por el conector y muestran **TLM** en lugar de una tecla. Los
+  que se mantienen, disparar, fijar objetivos y los misiles conservan sus teclas: el juego no los
+  ofrece a la telemetría. Sin el conector, o con el juego cerrado, todos los botones vuelven a usar
+  su tecla.
+- **La pestaña sigue al juego:** cambia a Flight, Combat, Vehicle u On foot cuando te sientas, te
+  levantas o cambias de modo de operador. Una pestaña elegida a mano se queda hasta que eso cambie.
+
+Para configurarlo, instala el conector y sigue
+[sus pasos](https://github.com/libreshard/sc-connector#set-it-up). Al instalar o actualizar el
+MFD, LibreShard te pide permiso para que lea el conector y que apruebes sus acciones del juego. La
+luz **TLM** de la barra superior indica si está conectado; tócala para ver los detalles. En los
+ajustes del shard puedes apagar **Botones por la telemetría** (por ejemplo, si **Game Telemetry
+Actions** está apagado en el juego) y **Seguir al juego**.
+
+El MFD nunca hace una acción del juego por sí solo: solo cuando tocas un botón. Lee la telemetría
+solo para dibujarla, no guarda nada y no la envía a ningún sitio. Las
+[notas sobre datos](https://github.com/libreshard/sc-connector#your-data) del conector dicen qué
+lee y adónde va. Es una herramienta no oficial, sin respaldo ni soporte de RSI ni de Cloud Imperium
+Games; es gratis y lo será siempre. Dudas y problemas: **libreshard@gmail.com** o un
+[issue](https://github.com/libreshard/gallery-shards/issues).
+
 ## Personalizar
 
 Todo está en archivos de texto; no hace falta compilar nada para cambiar botones:
 
 - `layout.js`: todas las pantallas y botones (etiqueta, tecla, acción del juego, icono, mantener/proteger).
+- `telemetry.js`: qué botones van por el conector, cuáles se iluminan y qué muestran, y la pestaña
+  para cada cosa que haces en el juego.
 - `compact.js`: la cuadrícula del modo minimalista, hecha con botones de `layout.js`.
 - `tools/icons.js`: el juego de iconos.
 
 Después de editar, ejecuta desde esta carpeta (Node.js 22 o posterior):
 
 ```bash
-node tools/build-profile.js   # regenera LibreShard_MFD.xml y las teclas del manifest
+node tools/build-profile.js   # regenera LibreShard_MFD.xml y las teclas y acciones del manifest
 node tools/check-compact.js   # comprueba el modo minimalista (con --map dibuja sus cuadrículas)
 node tools/build-icons.js     # regenera icons.css si cambiaste tools/icons.js
 node tools/check.js           # todas las comprobaciones, como las ejecuta la galería

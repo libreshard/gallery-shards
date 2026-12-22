@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Builds the MFD from layout.js. Buttons use LibreShard's declarative mode: data-key (press) or
-// data-hold (held while the finger is on it).
+// data-hold (held while the finger is on it). With the Star Citizen connector (telemetry.js), a tap
+// button also gets data-action while the connector is connected: it wins over data-key, so the
+// button runs the game action through the connector, and goes back to its key when it isn't.
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -32,6 +34,8 @@ const settings = {
   tab: null,
   view: 'full', // 'full' (every section) | 'compact' (minimal mode)
   order: {}, // mode id → the titles of its sections in the chosen order
+  useApi: true, // run tap buttons through the Star Citizen connector while it's connected
+  autoTab: true, // switch tabs with what the player does in the game
 };
 const save = () => { if (window.Shard && Shard.save) Shard.save(settings); };
 
@@ -44,6 +48,27 @@ const KEY_LABEL = {
 const keyLabel = (combo) => combo.split('+')
   .map((p) => KEY_LABEL[p] || (p.startsWith('numpad') ? 'NUM' + p.slice(6) : p.toUpperCase()))
   .join('+');
+
+/* ---------- Game Telemetry (telemetry.js), through the Star Citizen connector ---------- */
+const TLM = window.MFD_TELEMETRY;
+// status: the connector's (connectorStatus), 'unsupported' before LibreShard 0.8, null if not approved
+const live = { status: null, state: {}, actions: null, autoFrom: null, seen: false };
+const connected = () => live.status === 'connected';
+
+// Whether a connector action runs now: on in the settings, connected, and the action assigned on
+// the PC (null in Shard.actions() if the user removed it or the connector is missing)
+const apiReady = (id) => settings.useApi && connected() && !!live.actions && live.actions[id] != null;
+
+// Puts or takes away a button's data-action. A guarded button only has it while armed, like its key.
+function applyApi(btn) {
+  const id = btn.dataset.api;
+  if (!id) return;
+  const ready = apiReady(id);
+  const on = ready && (!btn.classList.contains('guard') || btn.classList.contains('armed'));
+  if (on) btn.dataset.action = id;
+  else delete btn.dataset.action;
+  btn.classList.toggle('via-api', ready);
+}
 
 /* ---------- Buttons ---------- */
 const GUARD_MS = 4000; // how long a guarded button stays armed
@@ -61,7 +86,13 @@ function makeButton(b) {
 
   const meta = el('span', 'meta');
   if (b.hold) meta.append(el('span', 'tag', typeof b.hold === 'string' ? 'HOLD · ' + b.hold : 'HOLD'));
+  // Its game action, for the telemetry (telemetry.js): what lights it, a count, the connector's action
+  const game = b.a.split('/')[1];
+  btn.dataset.game = game;
+  if (TLM.count[game]) meta.append(el('span', 'val'));
+  if (!b.hold && TLM.actions[game]) btn.dataset.api = TLM.prefix + TLM.actions[game][0];
   meta.append(el('span', 'kb', keyLabel(b.k)));
+  if (btn.dataset.api) meta.append(el('span', 'kb-api', 'TLM'));
   btn.append(meta);
 
   if (b.bind) btn.title = t('bindTitle', { key: keyLabel(b.k) });
@@ -70,6 +101,7 @@ function makeButton(b) {
 
   if (!b.guard) {
     btn.setAttribute(attr, b.k);
+    applyApi(btn);
     return btn;
   }
 
@@ -83,6 +115,7 @@ function makeButton(b) {
     clearTimeout(timer);
     btn.removeAttribute(attr);
     btn.classList.remove('armed');
+    applyApi(btn);
     sub.textContent = t('tapToArm');
   };
   btn.addEventListener('click', () => {
@@ -90,6 +123,7 @@ function makeButton(b) {
     setTimeout(() => {
       btn.setAttribute(attr, b.k);
       btn.classList.add('armed');
+      applyApi(btn);
       sub.textContent = b.hold ? t('holdToRun') : t('tapToRun');
       timer = setTimeout(disarm, GUARD_MS);
     }, 0);
@@ -107,20 +141,147 @@ function makeButton(b) {
 }
 
 function makeScreen(s) {
-  const sc = el('section', 'screen' + (s.cols >= 3 ? ' dense' : ''));
+  const sc = el('section', 'screen' + (s.cols >= 3 ? ' dense' : '') + (s.status ? ' is-status' : ''));
   sc.dataset.id = s.title; // identifies the section when saving the order
   const head = el('header', 'screen-head');
   head.append(el('span', 'grip'), el('span', 'code', s.code), el('h3', null, s.title));
   head.addEventListener('pointerdown', (e) => startDrag(e, sc));
   sc.append(head);
 
+  if (s.status) {
+    sc.append(makeStatus());
+    renderStatus(sc);
+    return sc;
+  }
+
   const body = el('div', 'screen-body');
   body.style.gridTemplateColumns = 'repeat(' + s.cols + ', 1fr)';
   for (const b of s.items) body.append(b ? makeButton(b) : el('div', 'cell-empty'));
   sc.append(body);
 
+  if (s.readout === 'quantum') {
+    sc.append(makeQuantumReadout());
+    renderStatus(sc);
+  }
   if (s.note) sc.append(el('p', 'screen-note', t(s.note)));
   return sc;
+}
+
+/* ---------- Ship status and quantum readout (Game Telemetry) ---------- */
+// Each value is an element with data-v (what it shows) filled by renderStatus(). Labels stay in
+// English, like the game's own displays.
+const GAUGES = [
+  ['SPD', 'flight.speed', 'm/s'], ['AGL', 'flight.radar-altitude', 'm'], ['ALT', 'flight.altitude', 'm'],
+  ['V/S', 'flight.vertical-speed', 'm/s'], ['HDG', 'flight.heading', '°'], ['G', 'flight.g', ''],
+];
+const BARS = [['HULL', 'ship.health'], ['SHLD', 'shields.level'], ['H₂', 'fuel.hydrogen'], ['QT', 'fuel.quantum'], ['BOOST', 'flight.boost']];
+const WARNINGS = [['PWR', 'pwr'], ['WPN', 'wpn'], ['THR', 'thr'], ['SHLD', 'shld'], ['COOL', 'cool'], ['QDRV', 'qdrv'], ['RADR', 'radr'], ['PROX', 'prox'], ['HIT', 'hit'], ['MISL', 'misl']];
+const FACES = [['F', 'front'], ['B', 'back'], ['L', 'left'], ['R', 'right']];
+
+function makeStatus() {
+  const box = el('div', 'sts');
+  const ship = el('div', 'sts-ship');
+  const name = el('b');
+  name.dataset.v = 'ship.name';
+  const maker = el('span');
+  maker.dataset.v = 'ship.manufacturer';
+  ship.append(name, maker);
+
+  const gauges = el('div', 'sts-gauges');
+  for (const [label, key, unit] of GAUGES) {
+    const g = el('div', 'gauge');
+    const v = el('b');
+    v.dataset.v = key;
+    g.append(el('span', 'g-l', label), v, el('small', null, unit));
+    gauges.append(g);
+  }
+
+  const bars = el('div', 'sts-bars');
+  for (const [label, key] of BARS) {
+    const row = el('div', 'bar');
+    const track = el('span', 'bar-track');
+    const fill = el('span', 'bar-fill');
+    fill.dataset.bar = key;
+    track.append(fill);
+    const v = el('b');
+    v.dataset.v = key;
+    v.dataset.unit = '%';
+    row.append(el('span', 'g-l', label), track, v);
+    bars.append(row);
+  }
+
+  const faces = el('div', 'sts-faces');
+  for (const [label, side] of FACES) {
+    const f = el('div', 'face');
+    const v = el('b');
+    v.dataset.v = 'shields.' + side;
+    v.dataset.unit = '%';
+    f.append(el('span', 'g-l', 'SHD ' + label), v);
+    faces.append(f);
+  }
+
+  const warn = el('div', 'sts-warn');
+  for (const [label, key] of WARNINGS) {
+    const w = el('span', 'ann', label);
+    w.dataset.ann = 'warn.' + key;
+    warn.append(w);
+  }
+
+  box.append(ship, gauges, bars, faces, warn, el('p', 'sts-off'));
+  return box;
+}
+
+function makeQuantumReadout() {
+  const r = el('div', 'qt-readout');
+  const state = el('b');
+  state.dataset.qt = 'state';
+  const detail = el('span');
+  detail.dataset.qt = 'detail';
+  const dest = el('span', 'qt-dest');
+  dest.dataset.v = 'quantum.destination';
+  dest.dataset.empty = '';
+  r.append(state, detail, dest);
+  return r;
+}
+
+const fmt = (v, unit = '') => {
+  if (typeof v !== 'number') return typeof v === 'string' && v ? v : '—';
+  return Math.round(v).toLocaleString('en-US') + unit;
+};
+const oneDecimal = new Set(['flight.vertical-speed', 'flight.g']);
+const clock = (sec) => (typeof sec === 'number' ? Math.floor(sec / 60) + ':' + String(Math.round(sec % 60)).padStart(2, '0') : '');
+
+// Fills the status values and quantum readouts inside `root` (all of them by default)
+function renderStatus(root = document) {
+  const s = live.state;
+  // Without a ship (or while the game is away) the box keeps its size and says why, so the buttons
+  // under it never move under a finger
+  const why = !connected() ? t(TLM_TEXT[live.status] || 'tlm.waiting') : s['ship.present'] ? '' : t('tlm.statusOff');
+  root.querySelectorAll('.sts').forEach((box) => {
+    box.classList.toggle('off', !!why);
+    box.querySelector('.sts-off').textContent = why;
+  });
+  root.querySelectorAll('[data-v]').forEach((e) => {
+    const k = e.dataset.v;
+    const v = s[k];
+    if (v === null || v === undefined || v === '') e.textContent = e.dataset.empty ?? '—';
+    else e.textContent = typeof v === 'number' && oneDecimal.has(k) ? v.toFixed(1) : fmt(v, typeof v === 'number' ? e.dataset.unit || '' : '');
+  });
+  root.querySelectorAll('[data-bar]').forEach((e) => {
+    const v = s[e.dataset.bar];
+    e.style.width = (typeof v === 'number' ? Math.max(0, Math.min(100, v)) : 0) + '%';
+    e.classList.toggle('low', typeof v === 'number' && v <= 25);
+  });
+  root.querySelectorAll('[data-ann]').forEach((e) => { e.dataset.state = s[e.dataset.ann] || 'none'; });
+  root.querySelectorAll('.qt-readout').forEach((r) => {
+    const q = s['quantum.state'];
+    r.dataset.state = (connected() && q) || 'none'; // 'none' hides it but keeps its place
+    r.querySelector('[data-qt="state"]').textContent = 'QT ' + (q || '').toUpperCase();
+    let detail = '';
+    if (q === 'aligning' || q === 'idle') detail = 'SPOOL ' + fmt(s['quantum.spool'], '%') + ' · CAL ' + fmt(s['quantum.calibration'], '%');
+    else if (q === 'traveling') detail = 'ETA ' + clock(s['quantum.eta']) + (typeof s['quantum.distance'] === 'number' ? ' · ' + fmt(s['quantum.distance'], ' km') : '');
+    r.querySelector('[data-qt="detail"]').textContent = detail;
+  });
 }
 
 /* ---------- Minimal mode (compact.js) ---------- */
@@ -419,6 +580,78 @@ $('reset-all').addEventListener('click', () => {
   save();
 });
 
+/* ---------- Live: the connector's state on the buttons, the status and the tab ---------- */
+// What the indicator and the settings say for each connector status
+const TLM_TEXT = {
+  connected: 'tlm.connected', disconnected: 'tlm.waiting', connecting: 'tlm.waiting', error: 'tlm.error',
+  missing: 'tlm.missing', disabled: 'tlm.off', stopped: 'tlm.off', crashed: 'tlm.error', unsupported: 'tlm.unsupported',
+};
+
+function renderLive() {
+  const s = live.state;
+  const on = connected();
+  document.body.classList.toggle('tlm-on', on);
+  // The status screen and the quantum readout appear the first time the game connects and stay
+  // while it comes and goes (a restart, a crash), so the layout only changes when the user turns
+  // the connector off, removes it or takes this shard's permission away
+  if (on) live.seen = true;
+  else if (!live.status || ['missing', 'disabled', 'stopped', 'unsupported'].includes(live.status)) live.seen = false;
+  document.body.classList.toggle('tlm-seen', live.seen);
+  document.querySelectorAll('.mfd-btn[data-game]').forEach((btn) => {
+    const g = btn.dataset.game;
+    const lit = TLM.lit[g];
+    btn.classList.toggle('lit', on && !!lit && lit(s) === true);
+    const count = TLM.count[g];
+    const val = btn.querySelector('.val');
+    if (count && val) val.textContent = on && typeof count(s) === 'number' ? String(count(s)) : '';
+    applyApi(btn);
+  });
+  renderStatus();
+  const text = t(TLM_TEXT[live.status] || (live.status ? 'tlm.starting' : 'tlm.none'));
+  $('tlm-btn').dataset.state = on ? 'on' : live.status === 'error' || live.status === 'crashed' ? 'error' : 'off';
+  $('tlm-btn').title = text;
+  $('tlm-status').textContent = text;
+  followGame();
+}
+
+// Switches to the tab for what the player is doing when that changes, so a tab picked by hand stays
+// until the player sits down, stands up or changes operator mode. It only changes the screen.
+function followGame() {
+  const tab = connected() ? TLM.tabFor(live.state) : null;
+  if (tab === live.autoFrom) return;
+  live.autoFrom = tab;
+  if (tab && settings.autoTab && !editing && tab !== currentTab) showPage(tab);
+}
+
+function onLive(v) {
+  if (!v || typeof v !== 'object') return;
+  live.status = (v.connectorStatus || {})[TLM.connector] || null;
+  live.state = live.status === 'connected' ? (v.connectors || {})[TLM.connector] || {} : {};
+  renderLive();
+}
+
+// LibreShard 0.8 and newer: the connector's state (if the user approved it) and the actions' targets
+async function startTelemetry() {
+  if (!window.Shard || typeof Shard.state !== 'function' || typeof Shard.onState !== 'function') {
+    live.status = 'unsupported';
+    renderLive();
+    return;
+  }
+  if (typeof Shard.onActions === 'function') Shard.onActions((a) => { live.actions = a; renderLive(); });
+  Shard.onState(onLive);
+  try { live.actions = await Shard.actions(); } catch {}
+  onLive(await Shard.state().catch(() => ({})));
+}
+
+$('tlm-btn').addEventListener('click', () => openModal($('settings-modal')));
+$('api-toggle').addEventListener('change', (e) => { settings.useApi = e.target.checked; renderLive(); save(); });
+$('auto-toggle').addEventListener('change', (e) => {
+  settings.autoTab = e.target.checked;
+  live.autoFrom = null; // turning it on follows the game at once
+  renderLive();
+  save();
+});
+
 /* ---------- Startup (behind the loading screen, boot.js) ---------- */
 const Boot = window.Boot || { part() {}, done() {}, finish() {}, styles: Promise.resolve() };
 // A frame, or 100 ms if frames are paused (a hidden iframe gets no requestAnimationFrame)
@@ -439,6 +672,8 @@ async function loadSaved() {
   if (typeof data.tab === 'string') settings.tab = data.tab;
   if (data.view === 'full' || data.view === 'compact') settings.view = data.view;
   if (data.order && typeof data.order === 'object') settings.order = data.order;
+  if (typeof data.useApi === 'boolean') settings.useApi = data.useApi;
+  if (typeof data.autoTab === 'boolean') settings.autoTab = data.autoTab;
 }
 
 async function preload(srcs) {
@@ -478,6 +713,8 @@ async function start() {
   applyTheme(settings.theme);
   applyFont();
   applyView();
+  $('api-toggle').checked = settings.useApi;
+  $('auto-toggle').checked = settings.autoTab;
   Boot.done('sync');
 
   // One page per frame, so the bar moves while they're built
@@ -513,6 +750,7 @@ async function start() {
   await warmIcons();
   showPage(settings.tab || MODES[0].id);
   Boot.done('warm');
+  startTelemetry().catch((e) => console.error(e));
 }
 
 start().catch((e) => console.error(e)).finally(() => Boot.finish());
