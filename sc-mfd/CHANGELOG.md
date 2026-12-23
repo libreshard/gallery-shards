@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-## [5.0.0] - 2026-12-22
+## [5.0.0] - 2026-12-23
 
 For LibreShard 0.8.0, like 4.0.x. Game Telemetry needs LibreShard 0.8.1 and the Star Citizen
 connector; the vitals, contract and armament panels need connector 1.1.0, which needs LibreShard
