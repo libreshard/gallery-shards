@@ -27,6 +27,16 @@ window.MFD_INSTRUMENTS = (function () {
   const setText = (e, v) => { if (e.textContent !== v) e.textContent = v; };
   const setClass = (e, cls) => { if (e.getAttribute('class') !== cls) e.setAttribute('class', cls); };
   const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  // A value stroke with its glow: a wider, faint copy underneath. Not a CSS drop-shadow: Chrome on
+  // Android draws that as a lighter box around the stroke (found on a tablet).
+  function lit(parent, cls) {
+    const g = s('path', { d: '', class: cls + '-glow' }, parent);
+    const p = s('path', { d: '', class: cls }, parent);
+    return {
+      d(d) { g.setAttribute('d', d); p.setAttribute('d', d); },
+      tone(tone) { setClass(g, cls + '-glow ' + tone); setClass(p, cls + ' ' + tone); },
+    };
+  }
 
   // angle in degrees, 0 = right, clockwise (SVG coordinates)
   const polar = (cx, cy, r, a) => { const t = a * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; };
@@ -79,7 +89,7 @@ window.MFD_INSTRUMENTS = (function () {
       const [x0, y0] = polar(...C, R + 8, a), [x1, y1] = polar(...C, R + (i % 5 ? 12 : 16), a);
       s('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'in-tick' }, v);
     }
-    const val = s('path', { d: '', class: 'in-val' }, v);
+    const val = lit(v, 'in-val');
     const needle = s('circle', { r: 4.5, class: 'in-dot' }, v);
     const n = s('text', { x: 100, y: 104, class: 'in-big' }, v);
     s('text', { x: 100, y: 124, class: 'in-unit' }, v).textContent = 'M/S';
@@ -88,11 +98,11 @@ window.MFD_INSTRUMENTS = (function () {
     const maxT = s('text', { x: 158, y: 166, class: 'in-unit' }, v);
     return { el: v, set(speed, base, modeText) {
       mode.textContent = modeText || '';
-      if (!num(speed)) { val.setAttribute('d', ''); n.textContent = '—'; needle.style.display = 'none'; maxT.textContent = ''; return; }
+      if (!num(speed)) { val.d(''); n.textContent = '—'; needle.style.display = 'none'; maxT.textContent = ''; return; }
       const max = speed > base ? Math.ceil(speed / 500) * 500 : base;
       const f = Math.max(0, Math.min(1, speed / max));
       const a = A0 + SW * f;
-      val.setAttribute('d', f > 0.003 ? arc(...C, R, A0, a) : '');
+      val.d(f > 0.003 ? arc(...C, R, A0, a) : '');
       const [x, y] = polar(...C, R, a);
       needle.style.display = '';
       needle.setAttribute('cx', x.toFixed(1));
@@ -141,7 +151,7 @@ window.MFD_INSTRUMENTS = (function () {
     for (const f in faces) {
       const [a0, a1] = faces[f];
       s('path', { d: arc(...C, R, a0 + 5, a1 - 5), class: 'in-shd-track' }, v);
-      arcs[f] = s('path', { d: '', class: 'in-shd-arc' }, v);
+      arcs[f] = lit(v, 'in-shd-arc');
       labels[f] = s('text', { x: lp[f][0], y: lp[f][1], class: 'in-shd-lab' }, v);
     }
     const shape = s('path', { class: 'in-hull' }, v);
@@ -165,11 +175,11 @@ window.MFD_INSTRUMENTS = (function () {
       for (const f in faces) {
         const p = st ? st['shields.' + f] : null;
         const tone = pctTone(p);
-        setClass(arcs[f], 'in-shd-arc ' + tone);
+        arcs[f].tone(tone);
         const [a0, a1] = faces[f];
         const span = (a1 - a0 - 10) * (num(p) ? p / 100 : 0);
         const mid = (a0 + a1) / 2;
-        arcs[f].setAttribute('d', span > 0.5 ? arc(...C, R, mid - span / 2, mid + span / 2) : '');
+        arcs[f].d(span > 0.5 ? arc(...C, R, mid - span / 2, mid + span / 2) : '');
         labels[f].textContent = num(p) ? String(Math.round(p)) : '';
         setClass(labels[f], 'in-shd-lab ' + tone);
       }
@@ -186,12 +196,12 @@ window.MFD_INSTRUMENTS = (function () {
     const v = svg(size, size, 'in-ring');
     const c = size / 2, r = size / 2 - 9;
     s('circle', { cx: c, cy: c, r, class: 'in-track' }, v);
-    const val = s('path', { d: '', class: 'in-val' }, v);
+    const val = lit(v, 'in-val');
     const n = s('text', { x: c, y: c + 6, class: 'in-ring-num' }, v);
     s('text', { x: c, y: c + 24, class: 'in-unit' }, v).textContent = label;
     return { el: v, set(p, text) {
-      setClass(val, 'in-val ' + pctTone(p));
-      val.setAttribute('d', num(p) && p > 0.5 ? arc(c, c, r, -90, -90 + 360 * Math.min(100, p) / 100) : '');
+      val.tone(pctTone(p));
+      val.d(num(p) && p > 0.5 ? arc(c, c, r, -90, -90 + 360 * Math.min(100, p) / 100) : '');
       n.textContent = text != null ? text : num(p) ? String(Math.round(p)) : '—';
     } };
   }
@@ -215,12 +225,18 @@ window.MFD_INSTRUMENTS = (function () {
     };
     function frame(now) {
       if (!v.isConnected || !bpm || still()) { running = false; return; }
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      last = now;
-      phase += dt * bpm / 60;
-      const y = 34 + beat(phase % 1);
-      pts.push(y);
-      if (pts.length > 150) pts.shift();
+      // 60 points a second whatever the frame rate, so a slow or uneven frame doesn't bend the beats
+      if (!last) last = now;
+      let n = Math.min(12, Math.floor((now - last) / (1000 / 60)));
+      last += n * (1000 / 60);
+      let y = pts.length ? pts[pts.length - 1] : 34;
+      while (n-- > 0) {
+        phase += bpm / 60 / 60;
+        y = 34 + beat(phase % 1);
+        pts.push(y);
+      }
+      if (now - last > 200) last = now; // back from a hidden tab: don't catch up
+      while (pts.length > 150) pts.shift();
       path.setAttribute('d', pts.map((p, i) => `${i ? 'L' : 'M'}${i * 2} ${p.toFixed(1)}`).join(''));
       head.setAttribute('cx', (pts.length - 1) * 2);
       head.setAttribute('cy', y.toFixed(1));

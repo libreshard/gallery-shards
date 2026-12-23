@@ -379,24 +379,45 @@ window.createCockpit = function createCockpit(deps) {
   }
   $('ck-done').addEventListener('click', () => setEditing(false));
 
+  // A chip in the reserve waits to see where the finger goes: sideways scrolls the reserve (it can be
+  // wider than the screen), up or down lifts the panel out of it. The browser can't scroll the reserve
+  // itself: a touch it takes for a scroll is cancelled, and the drag with it (found on a tablet).
   let drag = null; // { from, ghost, pointer }
+  let chipDown = null; // { from, pointer, x0, y0, left }
+  function startDrag(from, pointer, x, y) {
+    const id = from.type === 'slot' ? current.slots[from.i].id : from.id;
+    const ghost = el('div', 'ck-ghost');
+    ghost.append(el('span', 'code', PANELS[id].code), el('span', null, PANELS[id].title));
+    ghost.style.left = x + 'px';
+    ghost.style.top = y + 'px';
+    document.body.append(ghost);
+    drag = { from, ghost, pointer };
+  }
   addEventListener('pointerdown', (e) => {
     if (!on || !editing || e.button > 0) return;
     const head = e.target.closest('.ck-panel .ck-ph');
     const chip = e.target.closest('.ck-chip');
     if (!head && !chip) return;
     if (head && e.target.closest('.ck-pin')) return;
-    const from = head ? { type: 'slot', i: Number(head.parentElement.dataset.slot) } : { type: 'reserve', id: chip.dataset.id };
-    const id = head ? current.slots[from.i].id : from.id;
-    const ghost = el('div', 'ck-ghost');
-    ghost.append(el('span', 'code', PANELS[id].code), el('span', null, PANELS[id].title));
-    ghost.style.left = e.clientX + 'px';
-    ghost.style.top = e.clientY + 'px';
-    document.body.append(ghost);
-    drag = { from, ghost, pointer: e.pointerId };
+    if (head) startDrag({ type: 'slot', i: Number(head.parentElement.dataset.slot) }, e.pointerId, e.clientX, e.clientY);
+    else chipDown = { from: { type: 'reserve', id: chip.dataset.id }, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, left: $('ck-res').scrollLeft };
     e.preventDefault();
   }, true);
   addEventListener('pointermove', (e) => {
+    if (chipDown && e.pointerId === chipDown.pointer) {
+      const dx = e.clientX - chipDown.x0, dy = e.clientY - chipDown.y0;
+      // decided on the first 10 px: clearly sideways scrolls; anything else, even a diagonal toward a
+      // panel, lifts it. A scroll that leaves the tray lifts it too.
+      if (!chipDown.scroll && Math.hypot(dx, dy) <= 10) return;
+      if (chipDown.scroll === undefined) chipDown.scroll = Math.abs(dx) > 2 * Math.abs(dy);
+      if (chipDown.scroll && e.clientY >= tray.getBoundingClientRect().top) {
+        $('ck-res').scrollLeft = chipDown.left - dx;
+        return;
+      }
+      const c = chipDown;
+      chipDown = null;
+      startDrag(c.from, c.pointer, e.clientX, e.clientY);
+    }
     if (!drag || e.pointerId !== drag.pointer) return;
     drag.ghost.style.left = e.clientX + 'px';
     drag.ghost.style.top = e.clientY + 'px';
@@ -405,6 +426,7 @@ window.createCockpit = function createCockpit(deps) {
     tray.classList.toggle('drop', !!over && tray.contains(over) && drag.from.type === 'slot');
   }, true);
   const endDrag = (e) => {
+    if (chipDown && e.pointerId === chipDown.pointer) chipDown = null;
     if (!drag || e.pointerId !== drag.pointer) return;
     const d = drag;
     drag = null;

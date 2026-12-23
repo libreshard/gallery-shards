@@ -9,7 +9,7 @@
 }
 :root {
   --font: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', system-ui, sans-serif;
-  --mono: Consolas, 'Roboto Mono', 'Courier New', monospace;
+  --mono: Consolas, 'Roboto Mono', Menlo, monospace; /* no 'Courier New': Android maps it to a slab serif */
   --warn: #ffcc00;
   --danger: #ff3b3b;
 }
@@ -619,6 +619,8 @@ body.cockpit #cockpit {
 .ck-tray-sec.grow { flex: 1; }
 .ck-tray-h { font: 0.62rem var(--mono); letter-spacing: 1px; opacity: 0.6; white-space: nowrap; }
 #ck-res, #ck-count { display: flex; gap: 6px; flex: 1; min-height: 0; overflow-x: auto; }
+/* the browser must not take a touch here for a scroll: that cancels the drag. cockpit.js scrolls it. */
+#ck-tray * { touch-action: none; }
 .ck-chip, #ck-tray .ck-cnt, #ck-tray #ck-done {
   --c: 6px; display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap;
   font-weight: 700; letter-spacing: 0.12em; font-size: 0.8rem; min-height: 44px;
@@ -785,15 +787,22 @@ body.cockpit #cockpit {
 .ck-inst { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(4px, 1.4cqmin, 10px); }
 .ck-inst + .ck-pb { margin-top: clamp(4px, 1.4cqmin, 10px); }
 #cockpit.editing .ck-inst { pointer-events: none; opacity: 0.3; }
-.in-svg { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.in-svg { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible;
+  /* its own layer: Chrome on Android drew the faint fills lighter in one raster tile than in the next,
+     a band across the shield ring (found on a tablet) */
+  will-change: transform; }
 .in-svg text { font-family: var(--font); text-anchor: middle; }
 .in-svg text.start { text-anchor: start; }
 .in-svg text.end { text-anchor: end; }
 .in-track { fill: none; stroke: color-mix(in srgb, var(--primary) 16%, transparent); stroke-width: 10; }
-.in-val { fill: none; stroke: var(--primary); stroke-width: 10; filter: drop-shadow(0 0 4px var(--primary)); }
-.in-val.warn, .in-shd-arc.warn { stroke: var(--warn); filter: drop-shadow(0 0 4px var(--warn)); }
-.in-val.danger, .in-shd-arc.danger { stroke: var(--danger); filter: drop-shadow(0 0 5px var(--danger)); }
-.in-dot { fill: var(--text); filter: drop-shadow(0 0 4px var(--primary)); }
+.in-val { fill: none; stroke: var(--primary); stroke-width: 10; }
+/* glows are wider faint strokes underneath (lit() in instruments.js), never a filter: Chrome on Android
+   draws a drop-shadow on SVG as a lighter box */
+.in-val-glow, .in-shd-arc-glow { fill: none; stroke: var(--primary); stroke-width: 18; opacity: 0.22; }
+.in-shd-arc-glow { stroke-width: 23; }
+.in-val.warn, .in-shd-arc.warn, .in-val-glow.warn, .in-shd-arc-glow.warn { stroke: var(--warn); }
+.in-val.danger, .in-shd-arc.danger, .in-val-glow.danger, .in-shd-arc-glow.danger { stroke: var(--danger); }
+.in-dot { fill: var(--text); }
 .in-tick { stroke: color-mix(in srgb, var(--primary) 60%, transparent); stroke-width: 1.5; }
 .in-tick-lab { fill: color-mix(in srgb, var(--text) 75%, transparent); font-size: 9px; letter-spacing: 1px; }
 .in-big { fill: var(--text); font-size: 42px; font-weight: 700; letter-spacing: 1px; }
@@ -807,13 +816,13 @@ body.cockpit #cockpit {
 .in-hdg-box { fill: var(--bg-dark); stroke: var(--primary); stroke-width: 1; }
 .in-hdg-val { fill: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
 .in-shd-track { fill: none; stroke: color-mix(in srgb, var(--primary) 13%, transparent); stroke-width: 13; }
-.in-shd-arc { fill: none; stroke: var(--primary); stroke-width: 13; filter: drop-shadow(0 0 5px var(--primary)); }
+.in-shd-arc { fill: none; stroke: var(--primary); stroke-width: 13; }
 .in-shd-lab { fill: var(--text); font-size: 17px; font-weight: 700; }
 .in-shd-lab.warn { fill: var(--warn); }
 .in-shd-lab.danger { fill: var(--danger); }
 .in-hull { fill: color-mix(in srgb, var(--primary) 14%, transparent); stroke: var(--primary); stroke-width: 1.6; stroke-linejoin: round; }
 .in-hull-line { fill: none; stroke: color-mix(in srgb, var(--primary) 45%, transparent); stroke-width: 1; }
-.in-ecg-line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--primary)); }
+.in-ecg-line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }
 
 /* Readouts: label, value, unit and an optional bar */
 .in-rd {
