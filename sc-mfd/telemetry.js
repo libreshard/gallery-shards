@@ -177,6 +177,24 @@ window.MFD_TELEMETRY = {
     v_weapon_countermeasure_noise_launch: (s) => s['cm.noise'],
   },
 
+  // Where the player is, for the tab and the side bar: `s`, or the state to read that from. When you
+  // sit down the game sends the seat a few seconds before the vehicle, and when you get up it drops
+  // the vehicle a few seconds before the seat; some vehicles (the Ursa) never send one. So while
+  // you're seated without a vehicle, the last place stays for `seatGrace` ms; after that it counts
+  // as a ground vehicle. `mem` keeps what this needs between calls.
+  seatGrace: 10000,
+  place(s, mem, now) {
+    const bare = s['game.state'] === 'in-game' && s['player.locomotion'] === 'seated' && !s['ship.present'];
+    if (!bare) {
+      mem.since = null;
+      mem.last = s;
+      return s;
+    }
+    if (mem.since == null) mem.since = now;
+    if (now - mem.since < this.seatGrace) return mem.last || s;
+    return { ...s, 'ship.present': true, 'ship.type': 'ground' };
+  },
+
   // The tab for what the player is doing, or null to leave it: on foot, in a ground vehicle, or the
   // operator mode of a ship's seat
   tabFor(s) {

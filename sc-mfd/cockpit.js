@@ -603,10 +603,10 @@ window.createCockpit = function createCockpit(deps) {
     setTab,
     // The connector's state while connected (else null): which tabs the rail shows, and its lamps.
     // Not following the game, the tabs change only by hand, so the rail shows them all (the ship's
-    // modes are still learned).
-    live(st) {
+    // modes are still learned). `where` is the state that says where the player is (TLM.place).
+    live(st, where = st) {
       lastState = st;
-      const fit = available(st);
+      const fit = available(where);
       const now = deps.follow() ? fit : ALL;
       if (now.join() !== avail.join()) { avail = now; if (on && layout) renderChrome(); }
       for (const u of updates) { try { u(st); } catch (e) { console.error('[cockpit]', e); } }

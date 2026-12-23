@@ -136,7 +136,8 @@ LibreShard, el MFD lo usa:
   su tecla.
 - **La pestaña sigue al juego:** cambia a Flight, Combat, Mining, Salvage, Vehicle u On foot cuando
   te sientas, te levantas o cambias de modo de operador. Una pestaña elegida a mano se queda hasta
-  que eso cambie.
+  que eso cambie. El juego no manda algunos vehículos, como el Ursa: tras 10 segundos sentado sin
+  vehículo, el MFD pasa a Vehicle.
 
 Para configurarlo, instala el conector y sigue
 [sus pasos](https://github.com/libreshard/sc-connector#set-it-up). Al instalar o actualizar el
