@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Checks panels.js against layout.js and manifest.json. Usage, from the shard's folder:
+// Checks panels.js against layout.js and manifest.json, and the ship sketches of ships.js. Usage, from
+// the shard's folder:
 //   node tools/check-panels.js          summary and errors (exits with code 1 on errors)
 //   node tools/check-panels.js --map    also draws each panel's grid in ASCII
 //
@@ -19,6 +20,7 @@ const load = (file) => {
 const { MFD_LAYOUT } = load('layout.js');
 const { MFD_PANELS } = load('panels.js');
 const { MFD_INSTRUMENTS } = load('instruments.js');
+const { MFD_SHIPS } = load('ships.js');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 const allowed = new Set(manifest.permissions.keys);
 const SHAPES = ['bevel', 'oct', 'hex', 'pill', 'orb', 'up', 'down', 'left', 'right'];
@@ -97,8 +99,28 @@ for (const id of Object.keys(tabs)) {
 const used = new Set(Object.values(tabs).flatMap((t) => [...(t.keys || []), ...(t.tlm || [])]));
 for (const id of Object.keys(panels)) if (!used.has(id)) err(id, 'no tab lists this panel');
 
+// ship sketches: numbers, a closed shape, and a few classes that must find their family
+const ptsOk = (s) => typeof s === 'string' && s.split(',').every((p) => /^-?\d+(\.\d+)? -?\d+(\.\d+)?$/.test(p.trim()));
+const ids = new Set();
+for (const f of [...MFD_SHIPS.families, ...Object.values(MFD_SHIPS.generic)]) {
+  if (ids.has(f.id)) continue;
+  ids.add(f.id);
+  const shape = f.full || f.half;
+  if (!ptsOk(shape) || shape.split(',').length < 3) err('ship ' + f.id, 'no outline, or not "x y" points');
+  if (f.half && !/^0 /.test(f.half.trim())) err('ship ' + f.id, 'a half outline must start on the middle (x 0)');
+  for (const l of [...f.lines, ...f.parts]) if (!ptsOk(l)) err('ship ' + f.id, `bad points: ${l.slice(0, 40)}`);
+  const d = MFD_SHIPS.paths(f, { x: 0, y: 0, w: 96, h: 118 }).outline;
+  if (/NaN|Infinity/.test(d)) err('ship ' + f.id, "the outline doesn't draw");
+}
+for (const [cls, id] of [['RSI_Constellation_Mk5_Centaurus', 'constellation5'], ['RSI_Constellation_Andromeda', 'constellation'],
+  ['DRAK_Cutlass_Black', 'cutlass'], ['ORIG_315p', 'o300'], ['ORIG_125a', 'o100'], ['MISC_Hull_C', 'hull'], ['VNCL_Blade', 'blade']]) {
+  const f = MFD_SHIPS.find(cls, null, 'spaceship');
+  if (f.id !== id) err('ship ' + cls, `found "${f.id}", not "${id}"`);
+}
+console.log(`ships.js         ${MFD_SHIPS.families.length} families`);
+
 if (errors.length) {
   console.error('\n' + errors.join('\n'));
   process.exit(1);
 }
-console.log('\nOK: references, columns, permissions and tabs are correct.');
+console.log('\nOK: references, columns, permissions, tabs and ship sketches are correct.');

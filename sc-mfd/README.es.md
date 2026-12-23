@@ -110,6 +110,7 @@ Todo está en archivos de texto; no hace falta compilar nada para cambiar botone
 - `panels.js`: los paneles del modo Cockpit y cuáles tiene cada pestaña, hechos con botones de
   `layout.js`; `cockpit.js` los coloca.
 - `instruments.js`: los instrumentos dibujados de los paneles de telemetría (velocidad, escudos, cuántico…).
+- `ships.js`: el contorno de cada familia de naves, visto desde arriba, para el panel de escudos.
 - `tools/icons.js`: el juego de iconos.
 
 Después de editar, ejecuta desde esta carpeta (Node.js 22 o posterior):

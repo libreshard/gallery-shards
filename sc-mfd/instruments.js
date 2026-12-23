@@ -130,10 +130,8 @@ window.MFD_INSTRUMENTS = (function () {
     return { el: r.el, set: (p) => r.set(fmt(p), num(p) ? p / 100 : null, pctTone(p)) };
   };
 
-  // A ship seen from above: our own generic drawing, not any real ship
-  const HULL = 'M160 58 L172 92 L176 120 L206 150 L208 162 L178 156 L172 168 L160 172 L148 168 L142 156 L112 162 L114 150 L144 120 L148 92 Z';
-
-  // Four arcs around the ship, one per shield face, each as long as that face's charge
+  // Four arcs around the ship, one per shield face, each as long as that face's charge; in the middle,
+  // a sketch of the ship you're in (ships.js), or a generic one
   function shieldRing() {
     const v = svg(320, 230, 'in-shd');
     const C = [160, 115], R = 96;
@@ -146,11 +144,24 @@ window.MFD_INSTRUMENTS = (function () {
       arcs[f] = s('path', { d: '', class: 'in-shd-arc' }, v);
       labels[f] = s('text', { x: lp[f][0], y: lp[f][1], class: 'in-shd-lab' }, v);
     }
-    s('path', { d: HULL, class: 'in-hull' }, v);
-    s('path', { d: 'M160 72 L160 150 M138 140 H182', class: 'in-hull-line' }, v);
+    const shape = s('path', { class: 'in-hull' }, v);
+    const detail = s('path', { class: 'in-hull-line' }, v);
+    let drawn = null;
+    const sketch = (st) => {
+      const S = window.MFD_SHIPS;
+      if (!S) return;
+      const f = S.find(st && st['ship.class'], st && st['ship.name'], st && st['ship.type']);
+      if (f === drawn) return;
+      drawn = f;
+      const p = S.paths(f, { x: 112, y: 56, w: 96, h: 118 });
+      shape.setAttribute('d', p.outline);
+      detail.setAttribute('d', p.lines);
+    };
+    sketch(null);
     const hull = s('text', { x: 6, y: 14, class: 'in-unit strong start' }, v);
     const total = s('text', { x: 314, y: 14, class: 'in-unit strong end' }, v);
     return { el: v, set(st) {
+      if (!st || st['ship.present'] !== false) sketch(st); // on foot, keep the last ship
       for (const f in faces) {
         const p = st ? st['shields.' + f] : null;
         const tone = pctTone(p);
