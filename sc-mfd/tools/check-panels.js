@@ -18,6 +18,7 @@ const load = (file) => {
 };
 const { MFD_LAYOUT } = load('layout.js');
 const { MFD_PANELS } = load('panels.js');
+const { MFD_INSTRUMENTS } = load('instruments.js');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 const allowed = new Set(manifest.permissions.keys);
 const SHAPES = ['bevel', 'oct', 'hex', 'pill', 'orb', 'up', 'down', 'left', 'right'];
@@ -31,6 +32,9 @@ for (const [id, p] of Object.entries(panels)) {
   const mode = MFD_LAYOUT.find((m) => m.id === p.mode);
   if (!mode) { err(id, `mode "${p.mode}" isn't a tab of layout.js`); continue; }
   if (!p.code || !p.title) err(id, 'no code or title');
+  if (p.inst !== undefined && typeof MFD_INSTRUMENTS[p.inst] !== 'function') err(id, `instrument "${p.inst}" isn't in instruments.js`);
+  if (p.inst && !p.items.length) { console.log(`${id.padEnd(16)} ${p.code.padEnd(5)} instrument ${p.inst}`); continue; }
+  if (p.inst && !(p.split > 0 && p.split < 1)) err(id, `split must be between 0 and 1, not ${p.split}`);
   const cols = p.cols;
   if (!Number.isInteger(cols) || cols < 1) { err(id, `cols must be a whole number, not ${cols}`); continue; }
 
@@ -70,7 +74,7 @@ for (const [id, p] of Object.entries(panels)) {
   // last row may stay short
   const holes = grid.slice(0, -1).flat().filter((c) => c === '.').length;
   if (holes) err(id, `${holes} empty cell(s) left by the spans: reorder the buttons or add null`);
-  console.log(`${id.padEnd(16)} ${p.code.padEnd(5)} ${String(p.items.filter(Boolean).length).padStart(2)} buttons · ${cols}×${rows}`);
+  console.log(`${id.padEnd(16)} ${p.code.padEnd(5)} ${String(p.items.filter(Boolean).length).padStart(2)} buttons · ${cols}×${rows}${p.inst ? ' · instrument ' + p.inst : ''}`);
   if (process.argv.includes('--map')) console.log(grid.map((r) => '   ' + r.join(' ')).join('\n') + '\n');
 }
 

@@ -104,6 +104,7 @@ Everything lives in plain files; no build step is needed to change buttons:
   the tab for each thing you do in the game.
 - `panels.js`: the Cockpit mode's panels and which ones each tab has, built from buttons in
   `layout.js`; `cockpit.js` lays them out.
+- `instruments.js`: the drawn instruments of the telemetry panels (speed, shields, quantum…).
 - `tools/icons.js`: the icon set.
 
 After editing, run from this folder (Node.js 22 or newer):

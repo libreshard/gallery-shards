@@ -15,6 +15,10 @@
 // Shapes (style.css, .shape-*): bevel (cut corners, the default), oct, hex, pill, orb, up, down,
 // left, right. Arrows are for "more/less" and directions; orb is always a circle, for nearly square spots.
 //
+// A telemetry panel also has `inst`, one of instruments.js, drawn above its buttons; `split` is the
+// share of the panel's height the buttons take (they may have none). These panels only appear once
+// the game has connected (each tab's `tlm` list below).
+//
 // A panel id is saved in the user's arrangement: never rename one, add a new one instead.
 
 (function () {
@@ -27,6 +31,43 @@ const EMOTES_2 = ['TAUNT', 'GLOAT', 'THREATEN', 'RUDE', 'ANGRY', 'CRY', 'FAILURE
 
 window.MFD_PANELS = {
   panels: {
+    /* ------------------------------------------------ TELEMETRY (instruments.js) */
+    pilot: {
+      code: 'FLT', title: 'PILOT', mode: 'flight', inst: 'pilot', cols: 4, split: 0.24,
+      items: [
+        b('FLIGHT MODES::MASTER MODE', 1, 1, 'bevel', { l: 'MODE' }), b('FLIGHT MODES::COUPLED'),
+        b('FLIGHT MODES::CRUISE'), b('FLIGHT MODES::SPEED LIMITER', 1, 1, 'bevel', { l: 'LIMITER' }),
+      ],
+    },
+    'shield-status': {
+      code: 'SHD', title: 'SHIELDS', mode: 'combat', inst: 'shields', cols: 4, split: 0.34,
+      items: [
+        b('SHIELDS::FRONT', 1, 1, 'up'), b('SHIELDS::LEFT', 1, 1, 'left'), b('SHIELDS::RIGHT', 1, 1, 'right'), b('SHIELDS::BACK', 1, 1, 'down'),
+        b('SHIELDS::TOP'), b('SHIELDS::RESET', 2, 1, 'pill'), b('SHIELDS::BOTTOM'),
+      ],
+    },
+    nav: {
+      code: 'QT', title: 'NAV / QUANTUM', mode: 'flight', inst: 'nav', cols: 3, split: 0.24,
+      items: [b('QUANTUM::ENGAGE QUANTUM', 2, 1, 'hex'), b('FLIGHT MODES::NAV', 1, 1, 'pill')],
+    },
+    warn: {
+      code: 'MC', title: 'WARNINGS', mode: 'combat', inst: 'warn', cols: 3, split: 0.24,
+      items: [b('COUNTERMEASURES::DECOY'), b('COUNTERMEASURES::NOISE'), b('COUNTERMEASURES::PANIC DECOY', 1, 1, 'bevel', { l: 'PANIC' })],
+    },
+    status: {
+      code: 'STS', title: 'SHIP STATUS', mode: 'flight', inst: 'status', cols: 2, split: 0.22,
+      items: [b('SYSTEMS::FLIGHT READY'), b('POWER::POWER ALL')],
+    },
+    armament: {
+      code: 'ARM', title: 'ARMAMENT', mode: 'combat', inst: 'armament', cols: 3, split: 0.24,
+      items: [b('WEAPONS::GUNS MODE', 1, 1, 'bevel', { l: 'GUNS' }), b('WEAPONS::GIMBAL LOCK', 1, 1, 'bevel', { l: 'GIMBAL' }), b('WEAPONS::STAGGERED FIRE', 1, 1, 'bevel', { l: 'STAGGER' })],
+    },
+    vitals: { code: 'BIO', title: 'VITALS', mode: 'fps', inst: 'vitals', items: [] },
+    contract: {
+      code: 'CTR', title: 'CONTRACT', mode: 'fps', inst: 'contract', cols: 2, split: 0.2,
+      items: [b('HUD::MOBIGLAS'), b('HUD::MAP')],
+    },
+
     /* ------------------------------------------------------------ FLIGHT */
     systems: {
       code: 'SYS', title: 'SYSTEMS', mode: 'flight', cols: 3,
@@ -278,16 +319,41 @@ window.MFD_PANELS = {
     },
   },
 
-  // Each tab of layout.js: its short name and icon for the rail, and its panels in order. `keys` is
-  // what it shows before the game has ever connected; `tlm` (when there is one) from then on, for good.
+  // Each tab of layout.js: its short name and icon for the rail, and its panels in order (the first
+  // ones are what a tablet or a monitor shows at first). `keys` is what it shows before the game has
+  // ever connected; `tlm` (when there is one) from then on, for good. SOCIAL has no telemetry.
   tabs: {
-    flight: { short: 'FLT', icon: 'flight', keys: ['systems', 'modes', 'quantum', 'power', 'shields', 'scanner', 'doors', 'ops', 'hud'] },
-    combat: { short: 'CBT', icon: 'guns', keys: ['targeting', 'shields', 'power', 'countermeasures', 'weapons', 'missiles', 'pins', 'scanner'] },
-    mining: { short: 'MIN', icon: 'module', keys: ['mining', 'modules', 'scanner', 'power', 'landing'] },
-    salvage: { short: 'SLV', icon: 'salvage', keys: ['salvage', 'fire', 'focus', 'scanner', 'power', 'landing'] },
-    fps: { short: 'FOOT', icon: 'exit', keys: ['actions', 'loadout', 'weapon', 'emergency'] },
+    flight: {
+      short: 'FLT', icon: 'flight',
+      keys: ['systems', 'modes', 'quantum', 'power', 'shields', 'scanner', 'doors', 'ops', 'hud'],
+      tlm: ['systems', 'pilot', 'shield-status', 'nav', 'power', 'warn', 'modes', 'quantum', 'status', 'scanner', 'doors', 'ops', 'hud'],
+    },
+    combat: {
+      short: 'CBT', icon: 'guns',
+      keys: ['targeting', 'shields', 'power', 'countermeasures', 'weapons', 'missiles', 'pins', 'scanner'],
+      tlm: ['shield-status', 'warn', 'targeting', 'power', 'armament', 'countermeasures', 'missiles', 'weapons', 'pins', 'scanner', 'pilot'],
+    },
+    mining: {
+      short: 'MIN', icon: 'module',
+      keys: ['mining', 'modules', 'scanner', 'power', 'landing'],
+      tlm: ['mining', 'status', 'modules', 'scanner', 'power', 'landing', 'warn'],
+    },
+    salvage: {
+      short: 'SLV', icon: 'salvage',
+      keys: ['salvage', 'fire', 'focus', 'scanner', 'power', 'landing'],
+      tlm: ['salvage', 'fire', 'status', 'focus', 'scanner', 'power', 'landing', 'warn'],
+    },
+    fps: {
+      short: 'FOOT', icon: 'exit',
+      keys: ['actions', 'loadout', 'weapon', 'emergency'],
+      tlm: ['vitals', 'contract', 'actions', 'loadout', 'weapon', 'emergency'],
+    },
     social: { short: 'SOC', icon: 'ping', keys: ['voice', 'gestures', 'emotes', 'emotes2'] },
-    vehicle: { short: 'VEH', icon: 'lights', keys: ['vehicle', 'driving', 'vehicle-weapons'] },
+    vehicle: {
+      short: 'VEH', icon: 'lights',
+      keys: ['vehicle', 'driving', 'vehicle-weapons'],
+      tlm: ['vehicle', 'pilot', 'driving', 'vehicle-weapons', 'status'],
+    },
   },
 };
 })();

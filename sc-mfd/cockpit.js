@@ -42,6 +42,7 @@ window.createCockpit = function createCockpit(deps) {
   let editing = false;
   let phoneIdx = 0;
   let mounted = 0; // panels on the track
+  let updates = []; // the instruments on the track (instruments.js): update(state)
   let lastState = null; // the connector's state while connected, else null
   let avail = ALL;
 
@@ -160,8 +161,19 @@ window.createCockpit = function createCockpit(deps) {
       if (editing) { if (e.target === pin) togglePin(slot); return; }
       openPicker(slot);
     });
+    // A telemetry panel draws its instrument above its buttons
+    let box = null;
+    if (def.inst) {
+      box = el('div', 'ck-inst in-' + def.inst);
+      try {
+        const update = window.MFD_INSTRUMENTS[def.inst](box);
+        updates.push(update);
+        update(lastState);
+      } catch (e) { console.error('[cockpit]', def.inst, e); }
+    }
     const body = el('div', 'ck-pb');
-    body.style.setProperty('--pcols', def.cols);
+    body.style.setProperty('--pcols', def.cols || 1);
+    if (box) body.style.flex = def.items.length ? `0 0 ${def.split * 100}%` : '0 0 0';
     for (const it of def.items) {
       const btn = it && deps.button(def.mode, it);
       const cell = btn || el('span', 'ck-gap');
@@ -171,7 +183,7 @@ window.createCockpit = function createCockpit(deps) {
       }
       body.append(cell);
     }
-    sec.append(head, body, el('span', 'ck-corner c1'), el('span', 'ck-corner c2'));
+    sec.append(head, ...(box ? [box] : []), ...(def.items.length ? [body] : []), el('span', 'ck-corner c1'), el('span', 'ck-corner c2'));
     return sec;
   }
 
@@ -188,6 +200,7 @@ window.createCockpit = function createCockpit(deps) {
     box.style.setProperty('--rows', grid.rows);
     track.replaceChildren();
     mounted = 0;
+    updates = [];
     slots.forEach((v, slot) => {
       if (v) { track.append(makePanel(v, slot)); mounted++; return; }
       if (carousel) return; // the phone just skips it
@@ -548,6 +561,7 @@ window.createCockpit = function createCockpit(deps) {
         drawer.hidden = true;
         picker.hidden = true;
         track.replaceChildren();
+        updates = [];
         return;
       }
       render();
@@ -558,6 +572,7 @@ window.createCockpit = function createCockpit(deps) {
       lastState = st;
       const now = available(st);
       if (now.join() !== avail.join()) { avail = now; if (on && layout) renderChrome(); }
+      for (const u of updates) { try { u(st); } catch (e) { console.error('[cockpit]', e); } }
       $('ck-mc').className = 'ck-lamp' + (st && st['warn.master'] ? ' alarm' : st && st['warn.caution'] ? ' caution' : '');
       $('ck-tlm').className = 'ck-lamp' + (st ? ' ok' : '');
     },
