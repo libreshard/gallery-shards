@@ -6,6 +6,20 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.0.1] - 2026-12-23
+
+For LibreShard 0.8.0, like 5.0.0. The control profile and the keys are the same.
+
+### Fixed
+
+Found with the game (5.0) and the Star Citizen connector 1.1.0:
+
+- Sitting down in a ship no longer shows every tab in the side bar for a few seconds, and getting
+  up no longer does either. The game sends the seat a few seconds before the ship, and drops the
+  ship a few seconds before the seat. Meanwhile the MFD now keeps the tab and the side bar it had.
+- In a vehicle the game sends nothing about, such as the Ursa, the MFD stayed on On foot with
+  every tab. Now, after 10 seconds seated without a vehicle, it switches to Vehicle.
+
 ## [5.0.0] - 2026-12-23
 
 For LibreShard 0.8.0, like 4.0.x. Game Telemetry needs LibreShard 0.8.1 and the Star Citizen
@@ -170,7 +184,8 @@ First public release, for LibreShard 0.1.0.
 - All material from the game's official fan kit (maker logos, the wallpaper) and the third-party icon
   pack: they can't be redistributed. The background is now drawn with CSS.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.0...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.1...HEAD
+[5.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.0...sc-mfd-v5.0.1
 [5.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.1...sc-mfd-v5.0.0
 [4.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.0...sc-mfd-v4.0.1
 [4.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v3.3.0...sc-mfd-v4.0.0

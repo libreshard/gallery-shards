@@ -57,7 +57,7 @@ const keyLabel = (combo) => combo.split('+')
 /* ---------- Game Telemetry (telemetry.js), through the Star Citizen connector ---------- */
 const TLM = window.MFD_TELEMETRY;
 // status: the connector's (connectorStatus), 'unsupported' before LibreShard 0.8, null if not approved
-const live = { status: null, state: {}, actions: null, autoFrom: null, seen: false };
+const live = { status: null, state: {}, actions: null, autoFrom: null, seen: false, place: {}, placeTimer: null };
 const connected = () => live.status === 'connected';
 
 // Whether a connector action runs now: on in the settings, connected, and the action assigned on
@@ -612,7 +612,14 @@ function renderLive() {
     save();
     cockpit.render();
   }
-  cockpit.live(on ? s : null);
+  // Where the player is, for the tab and the side bar (TLM.place). Seated without a vehicle, look
+  // again when its grace ends, in case no new state comes before.
+  if (!on) live.place = {};
+  const where = on ? TLM.place(s, live.place, Date.now()) : null;
+  clearTimeout(live.placeTimer);
+  const ends = live.place.since != null ? live.place.since + TLM.seatGrace - Date.now() : -1;
+  if (on && ends >= 0) live.placeTimer = setTimeout(renderLive, ends + 50);
+  cockpit.live(on ? s : null, where);
   decorateButtons(document);
   renderStatus();
   const text = t(TLM_TEXT[live.status] || (live.status ? 'tlm.starting' : 'tlm.none'));
@@ -620,7 +627,7 @@ function renderLive() {
   $('tlm-btn').title = text;
   $('tlm-status').textContent = text;
   refreshTheme();
-  followGame();
+  followGame(where);
 }
 
 // A tile's tones (telemetry.js state), as classes t-on, t-off…
@@ -652,8 +659,9 @@ function decorateButtons(root) {
 
 // Switches to the tab for what the player is doing when that changes, so a tab picked by hand stays
 // until the player sits down, stands up or changes operator mode. It only changes the screen.
-function followGame() {
-  const tab = connected() ? TLM.tabFor(live.state) : null;
+// `where` is TLM.place's state, or null without the game.
+function followGame(where) {
+  const tab = where ? TLM.tabFor(where) : null;
   if (tab === live.autoFrom) return;
   live.autoFrom = tab;
   if (tab && settings.autoTab && !editing && !cockpit.editing && tab !== currentTab) showPage(tab);
