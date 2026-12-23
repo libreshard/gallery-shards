@@ -32,7 +32,7 @@ const settings = {
   theme: 'rsi',
   fontScale: 1,
   tab: null,
-  view: 'full', // 'full' (every section) | 'cockpit' (panels, cockpit.js)
+  view: 'cockpit', // 'cockpit' (panels, cockpit.js) | 'full' (every section)
   order: {}, // mode id → the titles of its sections in the chosen order
   useApi: true, // run tap buttons through the Star Citizen connector while it's connected
   autoTab: true, // switch tabs with what the player does in the game
@@ -304,6 +304,8 @@ function makePanelButton(modeId, it) {
   btn.classList.add('cbtn', 'shape-' + it.s);
   btn.classList.toggle('wide', it.w >= it.h * 2 && it.h === 1);
   btn.classList.toggle('big', it.w >= 2 && it.h >= 2); // main actions: bigger, with a glow
+  // A tile with state (telemetry.js): its name goes small on top and the state big under it
+  if (TLM.state[btn.dataset.game]) btn.querySelector('.txt').after(el('span', 'st'));
   // Panels show no key, only the hold tag (if any)
   const meta = btn.querySelector('.meta');
   meta.querySelector('.kb').remove();
@@ -590,7 +592,10 @@ function renderLive() {
   followGame();
 }
 
-// Lights, dims, counts and connector actions of the buttons inside `root`
+// A tile's tones (telemetry.js state), as classes t-on, t-off…
+const TONES = ['on', 'off', 'warn', 'danger', 'busy'];
+
+// Lights, dims, counts, tile states and connector actions of the buttons inside `root`
 function decorateButtons(root) {
   const s = live.state;
   const on = connected();
@@ -603,6 +608,13 @@ function decorateButtons(root) {
     const count = TLM.count[g];
     const val = btn.querySelector('.val');
     if (count && val) val.textContent = on && typeof count(s) === 'number' ? String(count(s)) : '';
+    const st = btn.querySelector('.st');
+    if (st) {
+      const r = on ? TLM.state[g](s) : undefined;
+      btn.classList.toggle('has-st', !!r);
+      for (const tone of TONES) btn.classList.toggle('t-' + tone, !!r && r[1] === tone);
+      st.textContent = r ? r[0] : '';
+    }
     applyApi(btn);
   });
 }

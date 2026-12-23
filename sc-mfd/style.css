@@ -758,6 +758,29 @@ body.cockpit #cockpit {
 /* Guarded: the stripes are the frame; inside, the button's normal fill */
 .cbtn.guard::after { display: none; }
 
+/* ---------- Tiles with state (telemetry.js): the name small on top, the state big under it ---------- */
+/* Without telemetry, or while the key has no value, the tile keeps its name big, as above */
+.cbtn .st { display: none; }
+.cbtn.has-st .st {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: clamp(0.85rem, min(24cqh, 15cqw), 2.8rem); font-weight: 700; letter-spacing: 0.04em; line-height: 1;
+  color: var(--ink); text-shadow: 0 0 14px color-mix(in srgb, var(--ink) 45%, transparent);
+  transition: color 0.15s;
+}
+.cbtn.has-st:not(.wide) .txt { order: -1; }
+.cbtn.has-st .lbl { font-size: clamp(0.58rem, min(9cqh, 8cqw), 0.95rem); font-weight: 600; letter-spacing: 0.12em; opacity: 0.75; }
+.cbtn.has-st .i { width: clamp(0.9rem, 18cqmin, 2.4rem); height: clamp(0.9rem, 18cqmin, 2.4rem); }
+.cbtn.has-st .val { display: none; } /* the count is the state */
+.cbtn.t-on { --edge: color-mix(in srgb, var(--ink) 70%, transparent); --glow: 16%; }
+.cbtn.t-on::after { opacity: 1; }
+.cbtn.t-off .st { color: color-mix(in srgb, var(--text) 50%, transparent); text-shadow: none; }
+.cbtn.t-warn { --ink: var(--warn); --edge: color-mix(in srgb, var(--warn) 60%, transparent); }
+.cbtn.t-danger { --ink: var(--danger); --edge: color-mix(in srgb, var(--danger) 65%, transparent); }
+.cbtn.t-busy .st { animation: tileBusy 0.9s ease-in-out infinite alternate; }
+.cbtn:active .st { color: var(--bg-dark); text-shadow: none; }
+@keyframes tileBusy { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cbtn.t-busy .st { animation: none; } }
+
 /* 1024 px tablets: slightly tighter tabs so all 7 fit next to the three buttons on the right */
 @media (max-width: 1120px) {
   .tab-btn { padding: 4px 10px 6px; }
