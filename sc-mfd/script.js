@@ -32,10 +32,14 @@ const settings = {
   theme: 'rsi',
   fontScale: 1,
   tab: null,
-  view: 'full', // 'full' (every section) | 'compact' (minimal mode)
+  view: 'full', // 'full' (every section) | 'cockpit' (panels, cockpit.js)
   order: {}, // mode id → the titles of its sections in the chosen order
   useApi: true, // run tap buttons through the Star Citizen connector while it's connected
   autoTab: true, // switch tabs with what the player does in the game
+  // Cockpit mode, per layout (phone, tablet, wide, strip, bar), tab and variant (keys, tlm): what the
+  // user put in each slot, pinned panels, how many at once; whether the game has ever connected (the
+  // telemetry panels from then on, for good); the ships that used mining or salvage
+  cockpit: { slots: {}, pins: {}, count: {}, ever: false, learned: {} },
 };
 const save = () => { if (window.Shard && Shard.save) Shard.save(settings); };
 
@@ -284,7 +288,7 @@ function renderStatus(root = document) {
   });
 }
 
-/* ---------- Minimal mode (compact.js) ---------- */
+/* ---------- Cockpit panels (panels.js) ---------- */
 // Each button is one from layout.js ('SCREEN::LABEL'), so keys, hold and guard are identical
 function findButton(mode, ref) {
   const [title, label] = ref.split('::');
@@ -292,57 +296,24 @@ function findButton(mode, ref) {
   return screen && screen.items.find((b) => b && b.l === label);
 }
 
-function makeCompactButton(mode, it) {
-  const base = findButton(mode, it.ref);
-  if (!base) { console.warn('[compact] not found', mode.id, it.ref); return null; }
+function makePanelButton(modeId, it) {
+  const mode = MODES.find((m) => m.id === modeId);
+  const base = mode && findButton(mode, it.ref);
+  if (!base) { console.warn('[cockpit] not found', modeId, it.ref); return null; }
   const btn = makeButton({ ...base, ...it.over });
   btn.classList.add('cbtn', 'shape-' + it.s);
-  btn.classList.toggle('xs', it.w * it.h <= 1);
   btn.classList.toggle('wide', it.w >= it.h * 2 && it.h === 1);
   btn.classList.toggle('big', it.w >= 2 && it.h >= 2); // main actions: bigger, with a glow
-  // This view shows no key, only the hold tag (if any)
+  // Panels show no key, only the hold tag (if any)
   const meta = btn.querySelector('.meta');
   meta.querySelector('.kb').remove();
   if (!meta.children.length) meta.remove();
-  btn.style.gridColumn = it.x + ' / span ' + it.w;
-  btn.style.gridRow = it.y + ' / span ' + it.h;
   return btn;
-}
-
-// A frame with corners that groups several buttons (decorative only).
-// Without a name of its own it's labelled with the title of the screen that has that code.
-function makeZone(mode, z) {
-  const zn = el('div', 'czone');
-  zn.setAttribute('aria-hidden', 'true');
-  const screen = mode.screens.find((s) => s.code === z.code);
-  const name = z.name || (screen && screen.title);
-  const label = el('span', 'czone-l');
-  label.append(el('b', null, z.code));
-  if (name && name !== z.code) label.append(el('span', null, name));
-  zn.append(label);
-  zn.style.gridColumn = z.x + ' / span ' + z.w;
-  zn.style.gridRow = z.y + ' / span ' + z.h;
-  return zn;
-}
-
-function buildCompact(mode) {
-  const spec = (window.MFD_COMPACT || {})[mode.id];
-  if (!spec) return null;
-  const page = el('div', 'cpage');
-  page.id = 'cpage-' + mode.id;
-  page.setAttribute('role', 'tabpanel');
-  page.style.setProperty('--cols', spec.cols || 12);
-  page.style.setProperty('--rows', spec.rows || 6);
-  for (const z of spec.zones || []) page.append(makeZone(mode, z));
-  for (const it of spec.items) {
-    const btn = makeCompactButton(mode, it);
-    if (btn) page.append(btn);
-  }
-  return page;
 }
 
 /* ---------- Pages (game modes) ---------- */
 const MODES = window.MFD_LAYOUT;
+let cockpit = null; // created below, once the functions it uses exist
 const tabs = $('tabs');
 const pages = $('pages');
 const pageOf = (id) => $('page-' + id);
@@ -383,36 +354,42 @@ function scrollToTop() {
   pages.scrollTop = 0;
 }
 
+// The full view's tab; the Cockpit shows the same one
 let currentTab = MODES[0].id;
-function showPage(id) {
-  if (!pageOf(id)) id = MODES[0].id;
+function markPage(id) {
   currentTab = id;
   tabs.querySelectorAll('.tab-btn').forEach((tb) => {
     const on = tb.dataset.target === id;
     tb.classList.toggle('active', on);
     tb.setAttribute('aria-selected', String(on));
   });
-  pages.querySelectorAll('.page, .cpage').forEach((p) => p.classList.toggle('active', p.id === 'page-' + id || p.id === 'cpage-' + id));
+  pages.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + id));
   scrollToTop();
 }
-showPage(currentTab);
+function showPage(id) {
+  if (!pageOf(id)) id = MODES[0].id;
+  markPage(id);
+  if (cockpit) cockpit.setTab(id);
+}
+markPage(currentTab);
 
-/* ---------- View: full or minimal ---------- */
+/* ---------- View: full or Cockpit ---------- */
 function applyView() {
-  const compact = settings.view === 'compact';
-  document.body.classList.toggle('compact', compact);
-  $('view-btn').setAttribute('aria-pressed', String(compact));
-  $('compact-toggle').checked = compact;
-  scrollToTop();
+  const ck = settings.view === 'cockpit';
+  document.body.classList.toggle('cockpit', ck);
+  $('view-btn').setAttribute('aria-pressed', String(ck));
+  $('cockpit-toggle').checked = ck;
+  cockpit.show(ck, currentTab);
+  if (!ck) scrollToTop();
 }
 function setView(view) {
-  if (view === 'compact' && editing) setEditing(false); // moving sections only exists in the full view
+  if (view === 'cockpit' && editing) setEditing(false); // moving sections only exists in the full view
   settings.view = view;
   applyView();
   save();
 }
-$('view-btn').addEventListener('click', () => setView(settings.view === 'compact' ? 'full' : 'compact'));
-$('compact-toggle').addEventListener('change', (e) => setView(e.target.checked ? 'compact' : 'full'));
+$('view-btn').addEventListener('click', () => setView(settings.view === 'cockpit' ? 'full' : 'cockpit'));
+$('cockpit-toggle').addEventListener('change', (e) => setView(e.target.checked ? 'cockpit' : 'full'));
 
 /* ---------- Moving sections (drag by the header) ---------- */
 let editing = false;
@@ -563,7 +540,7 @@ $('settings-theme').addEventListener('click', () => {
 });
 
 $('edit-toggle').addEventListener('change', (e) => {
-  if (e.target.checked && settings.view === 'compact') setView('full'); // sections move in the full view
+  if (e.target.checked && settings.view === 'cockpit') setView('full'); // sections move in the full view
   setEditing(e.target.checked);
   if (editing) closeModal($('settings-modal')); // so the sections can be dragged
 });
@@ -597,7 +574,27 @@ function renderLive() {
   if (on) live.seen = true;
   else if (!live.status || ['missing', 'disabled', 'stopped', 'unsupported'].includes(live.status)) live.seen = false;
   document.body.classList.toggle('tlm-seen', live.seen);
-  document.querySelectorAll('.mfd-btn[data-game]').forEach((btn) => {
+  // The Cockpit switches to its telemetry panels the first time the game connects, for good
+  if (on && !settings.cockpit.ever) {
+    settings.cockpit.ever = true;
+    save();
+    cockpit.render();
+  }
+  cockpit.live(on ? s : null);
+  decorateButtons(document);
+  renderStatus();
+  const text = t(TLM_TEXT[live.status] || (live.status ? 'tlm.starting' : 'tlm.none'));
+  $('tlm-btn').dataset.state = on ? 'on' : live.status === 'error' || live.status === 'crashed' ? 'error' : 'off';
+  $('tlm-btn').title = text;
+  $('tlm-status').textContent = text;
+  followGame();
+}
+
+// Lights, dims, counts and connector actions of the buttons inside `root`
+function decorateButtons(root) {
+  const s = live.state;
+  const on = connected();
+  root.querySelectorAll('.mfd-btn[data-game]').forEach((btn) => {
     const g = btn.dataset.game;
     const lit = TLM.lit[g];
     btn.classList.toggle('lit', on && !!lit && lit(s) === true);
@@ -608,12 +605,6 @@ function renderLive() {
     if (count && val) val.textContent = on && typeof count(s) === 'number' ? String(count(s)) : '';
     applyApi(btn);
   });
-  renderStatus();
-  const text = t(TLM_TEXT[live.status] || (live.status ? 'tlm.starting' : 'tlm.none'));
-  $('tlm-btn').dataset.state = on ? 'on' : live.status === 'error' || live.status === 'crashed' ? 'error' : 'off';
-  $('tlm-btn').title = text;
-  $('tlm-status').textContent = text;
-  followGame();
 }
 
 // Switches to the tab for what the player is doing when that changes, so a tab picked by hand stays
@@ -622,7 +613,7 @@ function followGame() {
   const tab = connected() ? TLM.tabFor(live.state) : null;
   if (tab === live.autoFrom) return;
   live.autoFrom = tab;
-  if (tab && settings.autoTab && !editing && tab !== currentTab) showPage(tab);
+  if (tab && settings.autoTab && !editing && !cockpit.editing && tab !== currentTab) showPage(tab);
 }
 
 function onLive(v) {
@@ -647,11 +638,28 @@ async function startTelemetry() {
 
 $('tlm-btn').addEventListener('click', () => openModal($('settings-modal')));
 $('api-toggle').addEventListener('change', (e) => { settings.useApi = e.target.checked; renderLive(); save(); });
-$('auto-toggle').addEventListener('change', (e) => {
-  settings.autoTab = e.target.checked;
+function setFollow(value) {
+  settings.autoTab = value;
+  $('auto-toggle').checked = value;
   live.autoFrom = null; // turning it on follows the game at once
   renderLive();
   save();
+}
+$('auto-toggle').addEventListener('change', (e) => setFollow(e.target.checked));
+
+/* ---------- Cockpit mode (cockpit.js) ---------- */
+cockpit = window.createCockpit({
+  t, el, MODES,
+  data: () => settings.cockpit,
+  save,
+  button: makePanelButton,
+  decorate: decorateButtons,
+  onTab(id) { markPage(id); settings.tab = id; save(); },
+  follow: () => settings.autoTab,
+  setFollow,
+  fullView: () => setView('full'),
+  openTheme: () => openModal($('theme-modal')),
+  openSettings: () => openModal($('settings-modal')),
 });
 
 /* ---------- Startup (behind the loading screen, boot.js) ---------- */
@@ -672,7 +680,13 @@ async function loadSaved() {
   if (typeof data.theme === 'string') settings.theme = data.theme;
   if (FONT_SCALES.some(([, v]) => v === data.fontScale)) settings.fontScale = data.fontScale;
   if (typeof data.tab === 'string') settings.tab = data.tab;
-  if (data.view === 'full' || data.view === 'compact') settings.view = data.view;
+  if (data.view === 'full' || data.view === 'cockpit') settings.view = data.view;
+  else if (data.view === 'compact') settings.view = 'cockpit'; // SC MFD 3.x and 4.x's minimal mode
+  const ck = data.cockpit;
+  if (ck && typeof ck === 'object') {
+    for (const k of ['slots', 'pins', 'count', 'learned']) if (ck[k] && typeof ck[k] === 'object' && !Array.isArray(ck[k])) settings.cockpit[k] = ck[k];
+    settings.cockpit.ever = ck.ever === true;
+  }
   if (data.order && typeof data.order === 'object') settings.order = data.order;
   if (typeof data.useApi === 'boolean') settings.useApi = data.useApi;
   if (typeof data.autoTab === 'boolean') settings.autoTab = data.autoTab;
@@ -694,7 +708,8 @@ async function preload(srcs) {
 async function warmIcons() {
   const names = new Set();
   for (const mode of MODES) for (const s of mode.screens) for (const b of s.items) if (b && b.i) names.add(b.i);
-  for (const spec of Object.values(window.MFD_COMPACT || {})) for (const it of spec.items) if (it.over && it.over.i) names.add(it.over.i);
+  for (const p of Object.values(window.MFD_PANELS.panels)) for (const it of p.items) if (it && it.over && it.over.i) names.add(it.over.i);
+  for (const tab of Object.values(window.MFD_PANELS.tabs)) names.add(tab.icon);
   const box = el('div');
   box.setAttribute('aria-hidden', 'true');
   box.style.cssText = 'position:fixed;left:0;top:0;display:flex;flex-wrap:wrap;width:100vw;opacity:0.01;pointer-events:none;';
@@ -724,8 +739,6 @@ async function start() {
     Boot.part('pages', n / MODES.length, t('boot.pages', { n: n + 1, total: MODES.length, name: mode.label }));
     await nextFrame();
     buildPage(mode);
-    const compact = buildCompact(mode);
-    if (compact) pageOf(mode.id).after(compact);
   }
   Boot.done('pages');
 

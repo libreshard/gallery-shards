@@ -107,14 +107,15 @@ Todo está en archivos de texto; no hace falta compilar nada para cambiar botone
 - `layout.js`: todas las pantallas y botones (etiqueta, tecla, acción del juego, icono, mantener/proteger).
 - `telemetry.js`: qué botones van por el conector, cuáles se iluminan y qué muestran, y la pestaña
   para cada cosa que haces en el juego.
-- `compact.js`: la cuadrícula del modo minimalista, hecha con botones de `layout.js`.
+- `panels.js`: los paneles del modo Cockpit y cuáles tiene cada pestaña, hechos con botones de
+  `layout.js`; `cockpit.js` los coloca.
 - `tools/icons.js`: el juego de iconos.
 
 Después de editar, ejecuta desde esta carpeta (Node.js 22 o posterior):
 
 ```bash
 node tools/build-profile.js   # regenera LibreShard_MFD.xml y las teclas y acciones del manifest
-node tools/check-compact.js   # comprueba el modo minimalista (con --map dibuja sus cuadrículas)
+node tools/check-panels.js    # comprueba los paneles del Cockpit (con --map dibuja sus cuadrículas)
 node tools/build-icons.js     # regenera icons.css si cambiaste tools/icons.js
 node tools/check.js           # todas las comprobaciones, como las ejecuta la galería
 ```

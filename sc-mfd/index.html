@@ -46,7 +46,7 @@
     <button id="tlm-btn" class="icon-btn" data-state="off" aria-haspopup="dialog" data-i18n-aria="tlm.title">
       <span class="tlm-dot" aria-hidden="true"></span><span class="tlm-l" aria-hidden="true">TLM</span>
     </button>
-    <button id="view-btn" class="icon-btn" aria-pressed="false" data-i18n-aria="minimal">
+    <button id="view-btn" class="icon-btn" aria-pressed="false" data-i18n-aria="cockpit">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11" height="8"/><rect x="16" y="3" width="5" height="8"/><rect x="3" y="13" width="5" height="8"/><rect x="10" y="13" width="11" height="8"/></svg>
     </button>
     <button id="settings-btn" class="icon-btn" aria-haspopup="dialog" data-i18n-aria="settings">
@@ -62,6 +62,49 @@
   <main id="content">
     <div id="pages"></div>
   </main>
+
+  <!-- Cockpit mode (cockpit.js): a rail on the side (a slim bar on top on a phone) that starts at
+       LibreShard's floating button, and the tab's panels side by side -->
+  <div id="cockpit">
+    <nav id="ck-chrome">
+      <div id="ck-corner"></div>
+      <button id="ck-cur" class="ck-tab on" aria-haspopup="dialog"></button>
+      <div id="ck-tabs"></div>
+      <button id="ck-menu" class="ck-tab more" aria-haspopup="dialog" data-i18n-aria="ck.allTabs"><span class="ck-burger" aria-hidden="true"></span><span class="ts" data-i18n="ck.all">ALL</span></button>
+      <div id="ck-lamps">
+        <span id="ck-mc" class="ck-lamp" aria-hidden="true">MC</span>
+        <button id="ck-tlm" class="ck-lamp" aria-haspopup="dialog" data-i18n-aria="tlm.title">TLM</button>
+      </div>
+    </nav>
+    <main id="ck-deck"><div id="ck-track"></div></main>
+    <div id="ck-dots"></div>
+  </div>
+
+  <!-- Cockpit: arranging the panels. What waits off screen, and how many panels at once in this tab -->
+  <div id="ck-tray" hidden>
+    <div class="ck-tray-sec grow"><span class="ck-tray-h" data-i18n="ck.reserve">RESERVE · DRAG ONTO A SLOT</span><div id="ck-res"></div></div>
+    <div class="ck-tray-sec"><span class="ck-tray-h" id="ck-count-h"></span><div id="ck-count"></div></div>
+    <button id="ck-done" data-i18n="done">DONE</button>
+  </div>
+
+  <!-- Cockpit: the menu, from the side of LibreShard's floating button -->
+  <div id="ck-drawer" hidden>
+    <div class="ck-dr-box">
+      <h4 data-i18n="ck.now">NOW</h4>
+      <div class="ck-dr-list" id="ck-now"></div>
+      <h4 id="ck-other-h" data-i18n="ck.other">OTHER TABS</h4>
+      <div class="ck-dr-list" id="ck-other"></div>
+      <div class="ck-dr-foot">
+        <button id="ck-follow" class="ck-opt"><span class="ck-chk" aria-hidden="true"></span><span data-i18n="ck.follow">FOLLOW THE GAME</span></button>
+        <button id="ck-arrange" class="ck-opt" data-i18n="ck.arrange">ARRANGE PANELS</button>
+        <button id="ck-full" class="ck-opt" data-i18n="ck.full">FULL VIEW · ALL BUTTONS</button>
+        <button id="ck-theme" class="ck-opt" data-i18n="ck.theme">THEME</button>
+        <button id="ck-settings" class="ck-opt" data-i18n="ck.settings">SETTINGS</button>
+      </div>
+    </div>
+  </div>
+  <div id="ck-toast" hidden></div>
+  <div id="ck-picker" hidden><div class="ck-pk-box"><h4 data-i18n="ck.panel">PANEL</h4><div class="ck-pk-list"></div></div></div>
 
   <!-- Edit mode bar (moving sections) -->
   <div id="edit-bar" hidden>
@@ -122,8 +165,8 @@
       <section class="set-group">
         <h3 data-i18n="layout">Layout</h3>
         <label class="set-row toggle">
-          <span class="set-label"><span data-i18n="minimal">Minimal mode</span><small data-i18n="minimalHelp">One screen per tab with the main actions, no scrolling. The button in the top bar switches it too.</small></span>
-          <input type="checkbox" id="compact-toggle">
+          <span class="set-label"><span data-i18n="cockpit">Cockpit mode</span><small data-i18n="cockpitHelp">Panels side by side.</small></span>
+          <input type="checkbox" id="cockpit-toggle">
           <span class="switch" aria-hidden="true"></span>
         </label>
         <label class="set-row toggle">
@@ -158,7 +201,8 @@
 
   <script src="telemetry.js"></script>
   <script src="layout.js"></script>
-  <script src="compact.js"></script>
+  <script src="panels.js"></script>
+  <script src="cockpit.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

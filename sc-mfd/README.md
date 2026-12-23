@@ -102,14 +102,15 @@ Everything lives in plain files; no build step is needed to change buttons:
 - `layout.js`: every screen and button (label, key, game action, icon, hold/guard).
 - `telemetry.js`: which buttons go through the connector, which light up and what they show, and
   the tab for each thing you do in the game.
-- `compact.js`: the minimal mode's grid, built from buttons in `layout.js`.
+- `panels.js`: the Cockpit mode's panels and which ones each tab has, built from buttons in
+  `layout.js`; `cockpit.js` lays them out.
 - `tools/icons.js`: the icon set.
 
 After editing, run from this folder (Node.js 22 or newer):
 
 ```bash
 node tools/build-profile.js   # regenerates LibreShard_MFD.xml and the manifest's keys and actions
-node tools/check-compact.js   # checks the minimal mode (add --map to draw its grids)
+node tools/check-panels.js    # checks the Cockpit panels (add --map to draw their grids)
 node tools/build-icons.js     # rebuilds icons.css after changing tools/icons.js
 node tools/check.js           # all the checks, as the gallery's build runs them
 ```
