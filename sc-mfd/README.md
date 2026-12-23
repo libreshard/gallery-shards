@@ -11,25 +11,30 @@ screens.
 > It contains no game artwork: see [NOTICE](NOTICE).
 
 <p align="center">
-  <img src="docs/images/full.png" alt="The full view: every section of the Flight tab" width="720"><br>
-  <img src="docs/images/minimal.png" alt="Minimal mode: one screen per tab" width="420">
+  <img src="docs/images/cockpit.png" alt="Cockpit mode on a tablet: the Flight tab's systems and pilot panels, with the ship's state from Game Telemetry" width="720"><br>
+  <img src="docs/images/strip.png" alt="Cockpit mode on a 32:9 strip: shields around the ship's outline, warnings, targeting and power, in Anvil's colors" width="860"><br>
+  <img src="docs/images/phone.png" alt="Cockpit mode on a phone: the vitals panel on foot" width="200">
   <img src="docs/images/themes.png" alt="Color themes named after the game's ship makers" width="420">
+  <img src="docs/images/full.png" alt="The full view: every section of the Flight tab" width="420">
 </p>
 
 ## Features
 
 - **Seven tabs** with the game's default keys: power distribution, shields, countermeasures, targeting,
   quantum, landing, doors, mining and salvage heads, loadout, emotes and more.
-- **Minimal mode:** one screen per tab with the main actions in big buttons, no scrolling.
+- **Cockpit mode:** each tab is a set of panels, and the screen shows as many side by side as fit:
+  2 on a tablet, 3 on a monitor, 4 or 5 on a wide strip, 1 on a phone. Swipe sideways with two
+  fingers to change tab. See [Cockpit mode](#cockpit-mode).
+- **Full view:** every section of a tab at once, with all its buttons.
 - **Hold and guard:** actions the game tells apart by tap or hold (auto-land, max power, panic
   decoy) are held while your finger stays on them. Dangerous ones (self destruct, eject, jettison
   cargo) need a first tap to arm.
-- **Your layout:** reorder each tab's sections by dragging them, pick a text size and a color theme.
-  Everything is saved on the tablet.
+- **Your layout:** arrange the Cockpit's panels and the full view's sections by dragging them, and
+  pick a text size and a color theme named after a ship maker. Everything is saved on the tablet.
 - **Only in the game:** LibreShard only presses its keys while the game is the app in front.
-- **Game Telemetry (optional):** with the game's own telemetry, buttons light up with your ship's
-  state, a Ship Status screen shows its instruments and warnings, and many buttons work without key
-  bindings. See [Game Telemetry](#game-telemetry).
+- **Game Telemetry (optional):** with the game's own telemetry, buttons show your ship's state, the
+  Cockpit draws its instruments, the colors follow your ship's maker, and many buttons work without
+  key bindings. See [Game Telemetry](#game-telemetry).
 - English and Spanish.
 
 ## Requirements
@@ -39,7 +44,8 @@ screens.
 - The game (4.x) with its **default keybindings**. The buttons press the game's default keys; if
   you changed yours, edit `layout.js` (see [Customizing](#customizing)).
 - For Game Telemetry, which is optional: the game 5.0 or newer, LibreShard 0.8.1 or newer and the
-  [Star Citizen connector](https://github.com/libreshard/sc-connector).
+  [Star Citizen connector](https://github.com/libreshard/sc-connector). The vitals, contract and
+  armament panels need the connector 1.1.0 or newer, which needs LibreShard 0.8.2 or newer.
 
 ## Install
 
@@ -62,31 +68,73 @@ shard presses free combos for them (with **Right Ctrl** or **Right Alt**), and t
 The profile only adds those bindings; every other action keeps its default key. The shard's settings
 (the gear in its top bar) repeat these steps.
 
+## Cockpit mode
+
+The Cockpit is the view a new install opens in. Each tab (Flight, Combat, Mining…) is a list of
+panels, like the screens of a real cockpit, and the screen shows the first ones that fit, chosen by
+its shape rather than by the device:
+
+| Screen | Panels at once |
+|---|---|
+| Phone, upright | 1, swipe to the next |
+| Tablet (4:3, 16:10) | 2 |
+| Monitor (16:9) | 3 |
+| Wide strip (32:9) | 4 |
+| 4:1 or wider | 5 |
+
+- **The side bar** starts at LibreShard's floating button. With Game Telemetry it holds the tabs for
+  what you're doing now (flying, mining, on foot…); without it, or with **Follow the game** off, it
+  holds every tab. **ALL** opens every tab, **Follow the game**, **Arrange panels**, the full view,
+  the theme and the settings.
+- **Change tab** by swiping sideways with two fingers anywhere, even from a held button such as
+  push to talk, which is let go as the swipe starts.
+- **Swap a panel:** tap its title and pick another for that slot.
+- **Arrange panels:** drag panels between the slots and the reserve below, pin one so it stays in
+  every tab, and choose how many show at once in each tab. What you arrange is saved for each
+  screen shape, so a tablet and a wide strip keep their own layouts.
+
+Without Game Telemetry, each tab has panels with only buttons. Once the game has connected, the tabs
+switch to the panels with instruments, and the shard remembers that.
+
 ## Game Telemetry
 
 Since 5.0 the game can share your ship's state with tools on your PC (Game Telemetry). With the
 [Star Citizen connector](https://github.com/libreshard/sc-connector) for LibreShard, the MFD uses it:
 
-- **Lit buttons:** lights, landing gear, power, doors, flight assists, master mode, operator mode,
-  gimbals and more light up while they're on.
-- **Ship Status:** a screen at the top of the Flight, Combat and Vehicle tabs (and at the end of
-  Mining and Salvage) with speed, altitude, heading, G, hull, shields by face, fuel, boost and the
-  ship's warning lights.
-- **Countermeasures left** on the decoy and noise buttons, and the **quantum drive's** state, spool,
-  ETA and destination under its button.
+- **Buttons with their state:** lights, landing gear, power, doors, flight assists, master mode,
+  operator mode, gimbals and more show their state big (ON or OFF, DOWN, NAV…) and light up while
+  they're on. The decoy and noise buttons show the countermeasures left, and the shield buttons
+  each face's charge.
+- **Instruments** in the Cockpit, our own drawings that grow with the panel:
+  - **Pilot:** heading, speed, altitude above the ground, vertical speed, G and boost.
+  - **Shields:** each face around an outline of your ship, with hull and total. Every ship and
+    vehicle in the game has its own outline, a few lines drawn from the community's top views.
+  - **Quantum travel:** spool, destination, distance, time left and fuel.
+  - **Warnings:** master caution and the ship's ten warning lights.
+  - **Ship status**, **armament** (which guns are ready), **vitals** (health, oxygen, food, water,
+    pulse, temperature and gravity) and the **contract** with its countdown.
+
+  When the game isn't connected they show dashes and keep their size, so the buttons don't move.
+  With reduced motion turned on in the system, nothing pulses or blinks.
+- **Ship Status** in the full view: a screen at the top of the Flight, Combat and Vehicle tabs (and at
+  the end of Mining and Salvage) with speed, altitude, heading, G, hull, shields by face, fuel,
+  boost and the ship's warning lights, and the **quantum drive's** state under its button.
+- **Colors of your ship:** in a ship, the theme changes to its maker's. On foot, or in a ship whose
+  maker has no theme here, it shows the theme you chose. Picking a maker by hand in a ship keeps it
+  until you leave that ship.
 - **Buttons without key bindings:** 57 buttons (lights, doors, gear, power, modes, mining and
   salvage heads…) go to the game through the connector and show **TLM** instead of a key. Held
   buttons, firing, targeting and missiles keep their keys: the game doesn't offer them to
   telemetry. Without the connector, or while the game is closed, every button uses its key again.
-- **The tab follows the game:** it switches to Flight, Combat, Vehicle or On foot when you sit down,
-  stand up or change operator mode. A tab you pick by hand stays until that changes.
+- **The tab follows the game:** it switches to Flight, Combat, Mining, Salvage, Vehicle or On foot when
+  you sit down, stand up or change operator mode. A tab you pick by hand stays until that changes.
 
 To set it up, install the connector and follow
 [its steps](https://github.com/libreshard/sc-connector#set-it-up). When you install or update the
 MFD, LibreShard asks you to let it read the connector and to approve its game actions. The **TLM**
 light in the top bar shows whether it's connected; tap it for the details. In the shard's settings
 you can turn off **Buttons through Game Telemetry** (for example, if **Game Telemetry Actions** is
-off in the game) and **Follow the game**.
+off in the game), **Follow the game** and **Colors of your ship**.
 
 The MFD never runs a game action by itself: only when you tap a button. It reads the telemetry
 only to draw it, keeps nothing and sends nothing anywhere. The connector's

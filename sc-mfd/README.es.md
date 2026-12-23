@@ -11,9 +11,11 @@ las pantallas de la cabina.
 > No contiene material gráfico del juego: ver [NOTICE](NOTICE).
 
 <p align="center">
-  <img src="docs/images/full.png" alt="Vista completa: todas las secciones de la pestaña Flight" width="720"><br>
-  <img src="docs/images/minimal.png" alt="Modo minimalista: una pantalla por pestaña" width="420">
+  <img src="docs/images/cockpit.png" alt="Modo Cockpit en una tablet: los paneles de sistemas y piloto de la pestaña Flight, con el estado de la nave por Game Telemetry" width="720"><br>
+  <img src="docs/images/strip.png" alt="Modo Cockpit en una tira 32:9: escudos alrededor de la silueta de la nave, avisos, objetivos y energía, con los colores de Anvil" width="860"><br>
+  <img src="docs/images/phone.png" alt="Modo Cockpit en un teléfono: el panel de constantes vitales a pie" width="200">
   <img src="docs/images/themes.png" alt="Temas de color con nombres de fabricantes del juego" width="420">
+  <img src="docs/images/full.png" alt="Vista completa: todas las secciones de la pestaña Flight" width="420">
 </p>
 
 ## Características
@@ -21,17 +23,20 @@ las pantallas de la cabina.
 - **Siete pestañas** con las teclas por defecto del juego: reparto de energía, escudos,
   contramedidas, fijación de objetivos, quantum, aterrizaje, puertas, cabezales de minería y
   salvamento, equipo, emotes y más.
-- **Modo minimalista:** una pantalla por pestaña con las acciones principales en botones grandes, sin
-  desplazarse.
+- **Modo Cockpit:** cada pestaña es un conjunto de paneles, y la pantalla muestra tantos uno al lado
+  del otro como quepan: 2 en una tablet, 3 en un monitor, 4 o 5 en una tira ancha, 1 en un teléfono.
+  Desliza a los lados con dos dedos para cambiar de pestaña. Ver [Modo Cockpit](#modo-cockpit).
+- **Vista completa:** todas las secciones de una pestaña a la vez, con todos sus botones.
 - **Mantener y proteger:** las acciones que el juego distingue entre tocar y mantener (aterrizaje
   automático, energía al máximo, señuelos de pánico) se mantienen mientras el dedo está encima. Las
   peligrosas (autodestrucción, eyección, soltar la carga) necesitan un primer toque para armarse.
-- **Tu distribución:** reordena las secciones de cada pestaña arrastrándolas, y elige tamaño de texto y
-  tema de color. Todo se guarda en la tablet.
+- **Tu distribución:** ordena los paneles del Cockpit y las secciones de la vista completa
+  arrastrándolos, y elige el tamaño del texto y un tema de color con el nombre de un fabricante de
+  naves. Todo se guarda en la tablet.
 - **Solo en el juego:** LibreShard solo pulsa sus teclas mientras el juego es la app en primer plano.
-- **Game Telemetry (opcional):** con la telemetría del propio juego, los botones se iluminan con el
-  estado de tu nave, una pantalla de estado muestra sus instrumentos y avisos, y muchos botones
-  funcionan sin asignar teclas. Ver [Game Telemetry](#game-telemetry).
+- **Game Telemetry (opcional):** con la telemetría del propio juego, los botones muestran el estado de
+  tu nave, el Cockpit dibuja sus instrumentos, los colores siguen al fabricante de tu nave y muchos
+  botones funcionan sin asignar teclas. Ver [Game Telemetry](#game-telemetry).
 - Inglés y español.
 
 ## Requisitos
@@ -41,7 +46,9 @@ las pantallas de la cabina.
 - El juego (4.x) con la **asignación de teclas por defecto**. Los botones pulsan las teclas por
   defecto del juego; si cambiaste las tuyas, edita `layout.js` (ver [Personalizar](#personalizar)).
 - Para Game Telemetry, que es opcional: el juego 5.0 o posterior, LibreShard 0.8.1 o posterior y el
-  [conector de Star Citizen](https://github.com/libreshard/sc-connector).
+  [conector de Star Citizen](https://github.com/libreshard/sc-connector). Los paneles de constantes
+  vitales, contrato y armamento necesitan el conector 1.1.0 o posterior, que necesita LibreShard
+  0.8.2 o posterior.
 
 ## Instalación
 
@@ -65,33 +72,78 @@ el perfil de controles incluido, **LibreShard MFD**, las asigna en el juego:
 El perfil solo añade esas asignaciones; las demás acciones conservan su tecla por defecto. Los ajustes
 del shard (el engranaje de su barra superior) repiten estos pasos.
 
+## Modo Cockpit
+
+El Cockpit es la vista con la que abre una instalación nueva. Cada pestaña (Flight, Combat,
+Mining…) es una lista de paneles, como las pantallas de una cabina real, y la pantalla muestra los
+primeros que caben, según su forma y no según el dispositivo:
+
+| Pantalla | Paneles a la vez |
+|---|---|
+| Teléfono, en vertical | 1, deslizando al siguiente |
+| Tablet (4:3, 16:10) | 2 |
+| Monitor (16:9) | 3 |
+| Tira ancha (32:9) | 4 |
+| 4:1 o más ancha | 5 |
+
+- **La barra lateral** empieza en el botón flotante de LibreShard. Con Game Telemetry tiene las
+  pestañas de lo que estás haciendo (volar, minar, ir a pie…); sin ella, o con **Seguir al juego**
+  apagado, tiene todas. **TODO** abre todas las pestañas, **Seguir al juego**, **Ordenar paneles**,
+  la vista completa, el tema y los ajustes.
+- **Cambiar de pestaña:** desliza a los lados con dos dedos en cualquier sitio, incluso desde un
+  botón que se mantiene, como pulsar para hablar, que se suelta al empezar el gesto.
+- **Cambiar un panel:** toca su título y elige otro para ese hueco.
+- **Ordenar paneles:** arrastra paneles entre los huecos y la reserva de abajo, fija uno para que
+  esté en todas las pestañas y elige cuántos se ven a la vez en cada pestaña. Lo que ordenas se
+  guarda para cada forma de pantalla, así que una tablet y una tira ancha conservan cada una lo suyo.
+
+Sin Game Telemetry, cada pestaña tiene paneles solo con botones. En cuanto el juego se conecta, las
+pestañas pasan a los paneles con instrumentos, y el shard lo recuerda.
+
 ## Game Telemetry
 
 Desde la 5.0, el juego puede compartir el estado de tu nave con herramientas de tu PC (Game
 Telemetry). Con el [conector de Star Citizen](https://github.com/libreshard/sc-connector) para
 LibreShard, el MFD lo usa:
 
-- **Botones iluminados:** luces, tren de aterrizaje, energía, puertas, asistencias de vuelo, modo
-  maestro, modo de operador, cardanes y más se iluminan mientras están activos.
-- **Estado de la nave:** una pantalla arriba de las pestañas Flight, Combat y Vehicle (y al final de
-  Mining y Salvage) con velocidad, altitud, rumbo, G, casco, escudos por cara, combustible, impulso
-  y las luces de aviso de la nave.
-- **Contramedidas restantes** en los botones de señuelo y de ruido, y el estado del **motor
-  cuántico** (carga, ETA y destino) bajo su botón.
+- **Botones con su estado:** luces, tren de aterrizaje, energía, puertas, asistencias de vuelo, modo
+  maestro, modo de operador, cardanes y más muestran su estado en grande (ON u OFF, DOWN, NAV…) y se
+  iluminan mientras están activos. Los botones de señuelo y de ruido muestran las contramedidas que
+  quedan, y los de escudos la carga de cada cara.
+- **Instrumentos** en el Cockpit, dibujos propios que crecen con el panel:
+  - **Piloto:** rumbo, velocidad, altura sobre el suelo, velocidad vertical, G e impulso.
+  - **Escudos:** cada cara alrededor de la silueta de tu nave, con el casco y el total. Cada nave y
+    vehículo del juego tiene su silueta, unas pocas líneas trazadas a partir de las vistas desde
+    arriba de la comunidad.
+  - **Viaje cuántico:** carga, destino, distancia, tiempo restante y combustible.
+  - **Avisos:** master caution y las diez luces de aviso de la nave.
+  - **Estado de la nave**, **armamento** (qué armas están listas), **constantes vitales** (salud,
+    oxígeno, comida, agua, pulso, temperatura y gravedad) y el **contrato** con su cuenta atrás.
+
+  Si el juego no está conectado muestran guiones y no cambian de tamaño, así que los botones no se
+  mueven. Con el movimiento reducido activado en el sistema, nada late ni parpadea.
+- **Estado de la nave** en la vista completa: una pantalla arriba de las pestañas Flight, Combat y
+  Vehicle (y al final de Mining y Salvage) con velocidad, altitud, rumbo, G, casco, escudos por cara,
+  combustible, impulso y las luces de aviso de la nave, y el estado del **motor cuántico** bajo su
+  botón.
+- **Colores de tu nave:** en una nave, el tema pasa al de su fabricante. A pie, o en una nave cuyo
+  fabricante no tiene tema aquí, muestra el tema que elegiste. Si eliges un fabricante a mano en una
+  nave, se queda hasta que dejes esa nave.
 - **Botones sin asignar teclas:** 57 botones (luces, puertas, tren, energía, modos, cabezales de
   minería y salvamento…) van al juego por el conector y muestran **TLM** en lugar de una tecla. Los
   que se mantienen, disparar, fijar objetivos y los misiles conservan sus teclas: el juego no los
   ofrece a la telemetría. Sin el conector, o con el juego cerrado, todos los botones vuelven a usar
   su tecla.
-- **La pestaña sigue al juego:** cambia a Flight, Combat, Vehicle u On foot cuando te sientas, te
-  levantas o cambias de modo de operador. Una pestaña elegida a mano se queda hasta que eso cambie.
+- **La pestaña sigue al juego:** cambia a Flight, Combat, Mining, Salvage, Vehicle u On foot cuando
+  te sientas, te levantas o cambias de modo de operador. Una pestaña elegida a mano se queda hasta
+  que eso cambie.
 
 Para configurarlo, instala el conector y sigue
 [sus pasos](https://github.com/libreshard/sc-connector#set-it-up). Al instalar o actualizar el
 MFD, LibreShard te pide permiso para que lea el conector y que apruebes sus acciones del juego. La
 luz **TLM** de la barra superior indica si está conectado; tócala para ver los detalles. En los
 ajustes del shard puedes apagar **Botones por la telemetría** (por ejemplo, si **Game Telemetry
-Actions** está apagado en el juego) y **Seguir al juego**.
+Actions** está apagado en el juego), **Seguir al juego** y **Colores de tu nave**.
 
 El MFD nunca hace una acción del juego por sí solo: solo cuando tocas un botón. Lee la telemetría
 solo para dibujarla, no guarda nada y no la envía a ningún sitio. Las
