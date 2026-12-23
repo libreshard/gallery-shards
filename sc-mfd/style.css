@@ -9,7 +9,7 @@
 }
 :root {
   --font: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', system-ui, sans-serif;
-  --mono: Consolas, 'Roboto Mono', 'Courier New', monospace;
+  --mono: Consolas, 'Roboto Mono', Menlo, monospace; /* no 'Courier New': Android maps it to a slab serif */
   --warn: #ffcc00;
   --danger: #ff3b3b;
 }
@@ -388,9 +388,10 @@ ol.set-text { padding-left: 1.4em; }
 }
 
 /* =====================================================================================
-   MINIMAL MODE (body.compact): one screen per tab, no scrolling on a landscape tablet.
-   The grid stretches (rows and columns in fr) and each button's content scales with container
-   units (cqmin / cqh), so the same layout works from 1024×768 to 1920×1200.
+   COCKPIT MODE (body.cockpit, cockpit.js): the tab's panels side by side, as many as the window's
+   shape fits, with a rail on the side that starts at LibreShard's floating button (a slim bar on
+   top on a phone). Sizes inside a panel are in container units, so a panel looks the same on a
+   tablet, a 32:9 strip and a phone.
    ===================================================================================== */
 #view-btn { margin-left: auto; }
 #settings-btn { margin-left: 0; }
@@ -399,51 +400,267 @@ ol.set-text { padding-left: 1.4em; }
   box-shadow: inset 0 0 0 1px var(--primary), 0 0 12px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
-body.compact .page { display: none !important; }
-body:not(.compact) .cpage { display: none !important; }
-body.compact #pages { overflow-y: auto; }
-
-/* Like the full view's tabs: stacked on the same spot, laid out once, only the active one visible */
-.cpage {
-  position: absolute; inset: 24px 20px 18px;
-  display: grid; gap: 14px;
-  min-height: calc(var(--rows) * 5.5rem); /* in portrait it doesn't squash: the page scrolls */
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  visibility: hidden; will-change: opacity, transform;
+:root {
+  --ck-corner: var(--ls-corner, 64px);
+  --ck-bar: max(60px, calc(var(--ck-corner) + 4px));
+  --ck-rail: max(76px, calc(var(--ck-corner) + 12px));
+  --ck-gap: clamp(6px, 1.1vmin, 14px);
+  --dim: color-mix(in srgb, var(--text) 45%, transparent);
 }
-.cpage.active { visibility: visible; animation: hologramFade 0.25s ease-out; }
+body.cockpit #topbar, body.cockpit #content { display: none; }
+#cockpit { display: none; }
+body.cockpit #cockpit {
+  flex: 1; min-height: 0; display: grid;
+  grid-template: "chrome deck" minmax(0, 1fr) / var(--ck-rail) minmax(0, 1fr);
+}
+:root[data-ls-corner$="r"] body.cockpit #cockpit { grid-template: "deck chrome" minmax(0, 1fr) / minmax(0, 1fr) var(--ck-rail); }
+:root[data-layout="phone"] body.cockpit #cockpit { grid-template: "chrome" var(--ck-bar) "deck" minmax(0, 1fr) "dots" 18px / minmax(0, 1fr); }
+/* The Cockpit handles swipes itself: no browser pan or pinch */
+#ck-chrome, #ck-chrome *, #ck-deck, #ck-deck * { touch-action: none; }
 
-/* Zone: a faint panel with marked corners that groups buttons. It reaches halfway into the gap
-   between buttons, so its label sits in that gap without covering anything. */
-.czone {
-  --b: color-mix(in srgb, var(--primary) 75%, transparent); --len: 14px; --w: 2px;
-  position: relative; margin: -7px; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+.ck-tab, .ck-lamp, .ck-panel, .ck-pk, .ck-pk-box, .ck-opt, .ck-chip, .ck-cnt, #ck-done, .ck-code {
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+#cockpit button, #ck-tray button, #ck-drawer button, #ck-picker button {
+  font-family: var(--font); color: inherit; border: 0; padding: 0; background: none; cursor: pointer;
+}
+/* the button's background is its border (::before is inset over it): 'background: none' above would hide it */
+#cockpit .mfd-btn { color: var(--text); background: var(--edge); }
+/* Pressed (or held: shard-api adds .is-active): the fill is the button's color, so everything on it
+   is dark, whatever the theme (white on Origin) or the tone (yellow, red) */
+#cockpit .mfd-btn:active, #cockpit .mfd-btn.is-active { color: var(--bg-dark); }
+#cockpit .mfd-btn.is-active::before { background: var(--ink); }
+#cockpit .mfd-btn:is(:active, .is-active) :is(.i, .st, .sub, .lbl, .kb, .val) { color: var(--bg-dark); text-shadow: none; filter: none; opacity: 1; }
+#cockpit .mfd-btn:is(:active, .is-active) .meta .tag { color: var(--bg-dark); border-color: var(--bg-dark); background: none; }
+
+/* ---------- Rail ---------- */
+#ck-chrome {
+  grid-area: chrome; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; min-height: 0;
+  padding: 0 6px 8px; position: relative; z-index: 5;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg-dark) 94%, transparent), color-mix(in srgb, var(--bg-dark) 70%, transparent));
+  box-shadow: 0 0 0 1px var(--border), 0 0 20px rgba(0,0,0,0.4);
+}
+#ck-corner { flex: none; height: calc(var(--ck-corner) + 2px); }
+:root[data-ls-corner^="b"]:not([data-layout="phone"]) #ck-chrome { flex-direction: column-reverse; padding: 8px 6px 0; }
+
+#cockpit .ck-tab, #ck-drawer .ck-tab {
+  --c: 7px; position: relative; min-width: 0; flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: clamp(44px, 9vh, 64px); padding: 2px;
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 1px; white-space: nowrap;
+}
+.ck-tab::before { content: ''; position: absolute; inset: 1px; clip-path: inherit; background: color-mix(in srgb, var(--bg-dark) 88%, black); z-index: 0; }
+.ck-tab > * { position: relative; z-index: 1; }
+.ck-tab .i { width: 1.3rem; height: 1.3rem; color: var(--primary); flex: none; }
+.ck-tab .tl, .ck-tab .ck-caret { display: none; }
+/* with the ids: '#cockpit button { color: inherit }' would win, and a white theme hid the label */
+#cockpit .ck-tab.on, #ck-drawer .ck-tab.on { background: var(--primary); color: var(--bg-dark); }
+.ck-tab.on::before { background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 90%, white), var(--primary)); }
+.ck-tab.on .i { color: var(--bg-dark); }
+/* The current tab is bigger: it also opens the menu */
+#cockpit #ck-cur { height: clamp(56px, 13vh, 92px); }
+#ck-cur .ck-caret { display: inline; font-size: 0.7rem; line-height: 1; }
+#ck-tabs { display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow: hidden; }
+/* with every tab in the rail (not following the game), they shrink to a finger's size before one
+   is left out for the menu (fitRail in cockpit.js) */
+:root:not([data-layout="phone"]) #ck-tabs .ck-tab { flex: 0 1 auto; min-height: 44px; }
+#cockpit .ck-tab.more { background: color-mix(in srgb, var(--primary) 18%, transparent); }
+.ck-burger {
+  width: 1.2rem; height: 0.9rem;
+  background: linear-gradient(var(--primary) 0 0) top / 100% 2px no-repeat, linear-gradient(var(--primary) 0 0) center / 100% 2px no-repeat, linear-gradient(var(--primary) 0 0) bottom / 100% 2px no-repeat;
+}
+#ck-lamps { display: flex; flex-direction: column; gap: 5px; flex: none; margin-top: auto; }
+:root[data-ls-corner^="b"]:not([data-layout="phone"]) #ck-lamps { margin-top: 0; margin-bottom: auto; }
+#cockpit .ck-lamp {
+  --c: 5px; display: grid; place-items: center; min-width: 3.1rem; height: 1.9rem; padding: 0 6px;
+  font: 700 0.72rem var(--mono); letter-spacing: 1px;
+  background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--dim);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+#cockpit .ck-lamp.ok { background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+#cockpit .ck-lamp.caution { background: var(--warn); color: #1a1200; }
+#cockpit .ck-lamp.alarm { background: var(--danger); color: #fff; animation: ckFlash 0.9s steps(1) infinite; }
+
+/* Phone: a slim bar on top; the current tab names itself */
+:root[data-layout="phone"] #ck-chrome { flex-direction: row; align-items: center; padding: 0 8px 0 0; gap: 6px; }
+:root[data-layout="phone"] #ck-corner { width: calc(var(--ck-corner) + 2px); height: 100%; }
+:root[data-layout="phone"][data-ls-corner$="r"] #ck-chrome { flex-direction: row-reverse; padding: 0 0 0 8px; }
+:root[data-layout="phone"] #cockpit .ck-tab { height: calc(var(--ck-bar) - 16px); width: 46px; }
+:root[data-layout="phone"] #ck-tabs .ck-tab:nth-child(n+3) { display: none; } /* the rest are in the menu */
+:root[data-layout="phone"] #cockpit #ck-cur { height: calc(var(--ck-bar) - 16px); width: auto; flex-direction: row; padding: 0 10px; gap: 6px; font-size: 0.8rem; }
+:root[data-layout="phone"] #ck-cur .tl { display: inline; }
+:root[data-layout="phone"] #ck-cur .ts { display: none; }
+:root[data-layout="phone"] #ck-tabs { flex-direction: row; flex: 1 1 auto; min-width: 0; }
+:root[data-layout="phone"] #ck-tabs .ts { display: none; }
+:root[data-layout="phone"] #ck-menu { display: none; }
+:root[data-layout="phone"] #ck-lamps { flex-direction: row; margin: 0; }
+:root[data-layout="phone"] #cockpit .ck-lamp { min-width: 2.4rem; padding: 0 4px; }
+
+/* ---------- Menu: every tab, the ones that make sense now first ---------- */
+#ck-drawer { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.55); display: flex; }
+:root[data-ls-corner$="r"] #ck-drawer { justify-content: flex-end; }
+.ck-dr-box {
+  width: min(380px, 86vw); height: 100%; overflow-y: auto; padding: calc(var(--ck-corner) + 8px) 14px 14px;
+  background: color-mix(in srgb, var(--bg-dark) 97%, black); box-shadow: 1px 0 0 var(--primary), 10px 0 40px rgba(0,0,0,0.6);
+  display: flex; flex-direction: column; gap: 8px;
+}
+:root[data-ls-corner^="b"] .ck-dr-box { padding: 14px 14px calc(var(--ck-corner) + 8px); }
+:root[data-layout="phone"] #ck-drawer { align-items: flex-start; }
+:root[data-layout="phone"] .ck-dr-box { width: 100%; height: auto; max-height: 88%; padding-top: calc(var(--ck-bar) + 8px); }
+.ck-dr-box h4 { margin: 6px 0 0; color: var(--primary); letter-spacing: 0.3em; font-size: 0.72rem; opacity: 0.8; }
+.ck-dr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#ck-drawer .ck-dr-list .ck-tab { flex-direction: row; justify-content: flex-start; height: 54px; padding: 0 12px; gap: 10px; font-size: 0.86rem; letter-spacing: 2px; }
+.ck-dr-list .ck-tab .tl { display: inline; }
+.ck-dr-list .ck-tab .ts { display: none; }
+.ck-dr-foot { margin-top: auto; display: grid; gap: 6px; padding-top: 10px; }
+#ck-drawer .ck-opt {
+  --c: 6px; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  font-weight: 700; letter-spacing: 0.12em; font-size: 0.8rem; text-align: left;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.ck-chk { width: 16px; height: 16px; flex: none; box-shadow: inset 0 0 0 2px var(--primary); }
+.ck-opt.on .ck-chk { background: var(--primary); }
+
+/* Which tab a two-finger swipe goes to */
+#ck-toast {
+  position: fixed; z-index: 45; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none;
+  padding: 14px 28px; font-size: clamp(18px, 4vmin, 34px); font-weight: 700; letter-spacing: 0.25em; white-space: pre;
+  color: var(--bg-dark); background: var(--primary); box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 60%, transparent);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+/* ---------- Deck ---------- */
+#ck-deck { grid-area: deck; min-width: 0; min-height: 0; overflow: hidden; }
+#ck-track {
+  height: 100%; padding: var(--ck-gap);
+  display: grid; gap: var(--ck-gap);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+/* Phone: one panel at a time, moved by the Cockpit's own swipe */
+.carousel #ck-track { display: flex; gap: 0; padding: var(--ck-gap) 0; transition: transform 0.22s ease-out; }
+.carousel .ck-panel { flex: 0 0 calc(100% - 2 * var(--ck-gap)); margin: 0 var(--ck-gap); }
+#ck-dots { display: none; }
+:root[data-layout="phone"] #ck-dots { grid-area: dots; display: flex; justify-content: center; align-items: center; gap: 7px; }
+.ck-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); opacity: 0.3; }
+.ck-dot.on { background: var(--primary); opacity: 1; box-shadow: 0 0 6px var(--primary); }
+
+/* ---------- Panel ---------- */
+.ck-panel {
+  --c: 18px; position: relative; min-width: 0; min-height: 0;
+  container: panel / size;
+  display: flex; flex-direction: column; padding: 8px 10px 10px;
+  background: color-mix(in srgb, var(--primary) 42%, transparent);
+}
+.ck-panel::before {
+  content: ''; position: absolute; inset: 1px; clip-path: inherit; z-index: 0;
   background:
-    linear-gradient(var(--b), var(--b)) left top / var(--len) var(--w),
-    linear-gradient(var(--b), var(--b)) left top / var(--w) var(--len),
-    linear-gradient(var(--b), var(--b)) right top / var(--len) var(--w),
-    linear-gradient(var(--b), var(--b)) right top / var(--w) var(--len),
-    linear-gradient(var(--b), var(--b)) left bottom / var(--len) var(--w),
-    linear-gradient(var(--b), var(--b)) left bottom / var(--w) var(--len),
-    linear-gradient(var(--b), var(--b)) right bottom / var(--len) var(--w),
-    linear-gradient(var(--b), var(--b)) right bottom / var(--w) var(--len),
-    linear-gradient(180deg, color-mix(in srgb, var(--primary) 7%, transparent), color-mix(in srgb, var(--primary) 2%, transparent) 70%);
-  background-origin: border-box; background-repeat: no-repeat;
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 9%, transparent), transparent 60px),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg-dark) 90%, black);
 }
-.czone-l {
-  position: absolute; top: -1px; left: 20px; transform: translateY(-50%);
-  display: flex; align-items: center; gap: 7px;
-  padding-right: 7px; background: var(--bg-dark); white-space: nowrap; line-height: 1;
-}
-.czone-l b {
-  padding: 2px 5px 1px; background: var(--primary); color: var(--bg-dark);
-  font: 700 0.56rem var(--mono); letter-spacing: 1px;
-}
-.czone-l span { color: var(--primary); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.22em; opacity: 0.75; }
+.ck-panel > * { position: relative; z-index: 1; }
+/* Brackets in the two square corners, like a screen bezel */
+.ck-corner { position: absolute; width: 14px; height: 14px; z-index: 2; pointer-events: none; border: 2px solid var(--primary); opacity: 0.8; }
+.ck-corner.c1 { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+.ck-corner.c2 { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
 
-/* ---------- Shapes ---------- */
+#cockpit .ck-ph {
+  flex: none; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  height: clamp(26px, 7cqmin, 40px); margin-bottom: clamp(4px, 1.4cqmin, 10px); padding-right: 14px;
+  font-size: clamp(11px, 3.1cqmin, 16px);
+}
+.ck-ph .code, .ck-pk .code, .ck-chip .code, .ck-ghost .code {
+  --c: 4px; padding: 2px 6px 1px; background: var(--primary); color: var(--bg-dark);
+  font: 700 0.78em var(--mono); letter-spacing: 1px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.ck-pt { color: var(--primary); font-weight: 700; letter-spacing: 0.22em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-pline {
+  flex: 1; height: 6px; min-width: 16px;
+  background:
+    linear-gradient(var(--border), var(--border)) left center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 8px) right center / 40% 6px no-repeat;
+}
+.ck-swap { color: var(--primary); opacity: 0.55; font-size: 1.1em; }
+.ck-ph:active .ck-swap { opacity: 1; }
+
+/* The panel's buttons: a grid that fills the panel, every row the same height (panels.js) */
+.ck-pb {
+  flex: 1; min-height: 0; display: grid; gap: clamp(4px, 1.4cqmin, 10px);
+  grid-template-columns: repeat(var(--pcols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+}
+.ck-pb .mfd-btn { min-height: 0; }
+
+/* A pinned panel stays in its slot in every tab */
+.ck-pin { display: none; font: 700 0.62em var(--mono); letter-spacing: 1px; padding: 2px 6px; color: var(--bg-dark); background: var(--primary); }
+.ck-panel.pinned .ck-pin { display: inline-block; }
+.ck-panel.pinned { background: color-mix(in srgb, var(--primary) 70%, transparent); }
+.ck-panel.empty { display: grid; place-items: center; background: color-mix(in srgb, var(--primary) 20%, transparent); }
+#cockpit .ck-empty-l {
+  position: relative; z-index: 1; padding: 14px 22px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.25em;
+  color: var(--primary); opacity: 0.7; box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* ---------- Arranging ---------- */
+#cockpit.editing #ck-deck { margin-bottom: 96px; }
+:root[data-layout="phone"] #cockpit.editing #ck-deck { margin-bottom: 170px; }
+#cockpit.editing .ck-pb { pointer-events: none; opacity: 0.3; }
+#cockpit.editing .ck-ph { cursor: grab; }
+#cockpit.editing .ck-swap { display: none; }
+#cockpit.editing .ck-empty-l { box-shadow: none; opacity: 0.5; }
+#cockpit.editing .ck-pin { display: inline-block; background: none; color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); padding: 6px 10px; cursor: pointer; }
+#cockpit.editing .ck-panel.pinned .ck-pin { background: var(--primary); color: var(--bg-dark); }
+#cockpit.editing .ck-panel:not(.empty) { animation: ckEditPulse 1.4s ease-in-out infinite alternate; }
+.ck-panel.drop { outline: 3px solid var(--primary); outline-offset: -3px; animation: none !important; }
+.ck-ghost {
+  position: fixed; z-index: 60; translate: -50% -50%; pointer-events: none; display: flex; gap: 8px; align-items: center;
+  padding: 12px 18px; font-weight: 700; letter-spacing: 0.2em; background: var(--bg-dark); color: var(--text);
+  box-shadow: 0 0 0 2px var(--primary), 0 12px 30px rgba(0,0,0,0.6), 0 0 20px var(--primary);
+}
+#ck-tray {
+  position: fixed; z-index: 20; left: var(--ck-rail); right: 0; bottom: 0; height: 96px; padding: 10px 12px;
+  display: flex; align-items: stretch; gap: 16px; color: var(--text); touch-action: none;
+  background: color-mix(in srgb, var(--bg-dark) 96%, black); box-shadow: 0 -1px 0 var(--primary), 0 -10px 30px rgba(0,0,0,0.5);
+}
+:root[data-ls-corner$="r"] #ck-tray { left: 0; right: var(--ck-rail); }
+:root[data-layout="phone"] #ck-tray { left: 0; right: 0; height: auto; flex-wrap: wrap; }
+#ck-tray.drop { box-shadow: 0 -3px 0 var(--primary), 0 -10px 30px var(--primary); }
+.ck-tray-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ck-tray-sec.grow { flex: 1; }
+.ck-tray-h { font: 0.62rem var(--mono); letter-spacing: 1px; opacity: 0.6; white-space: nowrap; }
+#ck-res, #ck-count { display: flex; gap: 6px; flex: 1; min-height: 0; overflow-x: auto; }
+/* the browser must not take a touch here for a scroll: that cancels the drag. cockpit.js scrolls it. */
+#ck-tray * { touch-action: none; }
+.ck-chip, #ck-tray .ck-cnt, #ck-tray #ck-done {
+  --c: 6px; display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap;
+  font-weight: 700; letter-spacing: 0.12em; font-size: 0.8rem; min-height: 44px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent); cursor: grab;
+}
+#ck-tray .ck-cnt { cursor: pointer; min-width: 44px; justify-content: center; }
+#ck-tray .ck-cnt.on { background: var(--primary); color: var(--bg-dark); }
+#ck-tray #ck-done { cursor: pointer; background: var(--primary); color: var(--bg-dark); align-self: center; padding: 0 22px; }
+.ck-tray-note { align-self: center; font-size: 0.72rem; letter-spacing: 0.1em; opacity: 0.55; }
+
+/* ---------- Picker: what goes in this slot ---------- */
+#ck-picker { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0, 0, 0, 0.6); color: var(--text); }
+.ck-pk-box { --c: 16px; width: min(460px, 92vw); max-height: 92vh; overflow-y: auto; padding: 14px; background: color-mix(in srgb, var(--bg-dark) 96%, black); box-shadow: inset 0 0 0 1px var(--primary); }
+.ck-pk-box h4 { margin: 0 0 10px; color: var(--primary); letter-spacing: 0.3em; font-size: 0.8rem; }
+.ck-pk-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#ck-picker .ck-pk { --c: 8px; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 12px; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.12em; text-align: left; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+#ck-picker .ck-pk.cur { background: var(--primary); color: var(--bg-dark); }
+.ck-pk.cur .code { background: var(--bg-dark); color: var(--primary); }
+#ck-picker .ck-pk.shown { box-shadow: inset 0 0 0 1px var(--primary); }
+#ck-picker .ck-pk.wide { grid-column: 1 / -1; justify-content: center; box-shadow: inset 0 0 0 1px var(--primary); }
+
+@keyframes ckFlash { 50% { filter: brightness(0.45); } }
+@keyframes ckEditPulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .carousel #ck-track { transition: none; }
+  #cockpit .ck-lamp.alarm, #cockpit.editing .ck-panel:not(.empty) { animation: none; }
+}
+
+/* ---------- Panel buttons: shapes ---------- */
 /* All of them come from --shape (clip-path). The 1px border is still the button's background and
    ::before is clipped with the same shape (clip-path: inherit), as in the full view. */
 .cbtn, .shape-bevel {
@@ -470,7 +687,7 @@ body.compact #pages { overflow-y: auto; }
 /* --glow is the strength of the top glow: higher on big buttons and on hover. It changes through
    the variable (not by redefining ::before) so it doesn't override the :active or .guard.armed fill. */
 .cbtn {
-  --edge: color-mix(in srgb, var(--ink) 32%, transparent); --glow: 9%;
+  --edge: color-mix(in srgb, var(--ink) 55%, transparent); --glow: 9%;
   clip-path: var(--shape);
   container-type: size; min-height: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -486,6 +703,7 @@ body.compact #pages { overflow-y: auto; }
 .cbtn.shape-left  { padding-left: calc(var(--c) * 0.7); }
 .cbtn.shape-right { padding-right: calc(var(--c) * 0.7); }
 .cbtn::before {
+  inset: 1.5px; /* the border: as in the full view, but a touch wider for a tablet at arm's length */
   background:
     radial-gradient(90% 75% at 50% 0%, color-mix(in srgb, var(--ink) var(--glow), transparent), transparent 70%),
     linear-gradient(180deg, rgba(255,255,255,0.035), rgba(0,0,0,0.3)),
@@ -540,7 +758,7 @@ body.compact #pages { overflow-y: auto; }
 .cbtn.wide .meta { flex-basis: 100%; }
 
 /* Big buttons: the tab's main actions */
-.cbtn.big { --edge: color-mix(in srgb, var(--ink) 62%, transparent); --glow: 17%; }
+.cbtn.big { --edge: color-mix(in srgb, var(--ink) 75%, transparent); --glow: 17%; }
 .cbtn.big::after { width: 34%; height: 3px; opacity: 0.85; }
 .cbtn.big.shape-orb::after { width: auto; height: auto; }
 .cbtn.big .i { width: clamp(2rem, 30cqmin, 6rem); height: clamp(2rem, 30cqmin, 6rem); }
@@ -553,18 +771,215 @@ body.compact #pages { overflow-y: auto; }
 
 /* Guarded: the stripes are the frame; inside, the button's normal fill */
 .cbtn.guard::after { display: none; }
+.cbtn.guard::before { inset: 3px; } /* the stripes stay as wide as in the full view */
+
+/* ---------- Tiles with state (telemetry.js): the name small on top, the state big under it ---------- */
+/* Without telemetry, or while the key has no value, the tile keeps its name big, as above */
+.cbtn .st { display: none; }
+.cbtn.has-st .st {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: clamp(0.85rem, min(24cqh, 15cqw), 2.8rem); font-weight: 700; letter-spacing: 0.04em; line-height: 1;
+  color: var(--ink); text-shadow: 0 0 14px color-mix(in srgb, var(--ink) 45%, transparent);
+  transition: color 0.15s;
+}
+.cbtn.has-st:not(.wide) .txt { order: -1; }
+.cbtn.has-st .lbl { font-size: clamp(0.58rem, min(9cqh, 8cqw), 0.95rem); font-weight: 600; letter-spacing: 0.12em; opacity: 0.75; }
+.cbtn.has-st .i { width: clamp(0.9rem, 18cqmin, 2.4rem); height: clamp(0.9rem, 18cqmin, 2.4rem); }
+.cbtn.has-st .val { display: none; } /* the count is the state */
+/* On and off must read apart at a glance: on is lit (full border, glow, indicator), off is dim */
+.cbtn.t-on { --edge: var(--ink); --glow: 34%; }
+.cbtn.t-on::after { opacity: 1; width: 40%; height: 3px; }
+.cbtn.t-off { --edge: color-mix(in srgb, var(--ink) 28%, transparent); --glow: 0%; }
+.cbtn.t-off::after { opacity: 0.15; box-shadow: none; }
+.cbtn.t-off .st { color: color-mix(in srgb, var(--text) 42%, transparent); text-shadow: none; }
+.cbtn.t-off .lbl, .cbtn.t-off .i { opacity: 0.6; }
+.cbtn.t-warn { --ink: var(--warn); --edge: color-mix(in srgb, var(--warn) 60%, transparent); }
+.cbtn.t-danger { --ink: var(--danger); --edge: color-mix(in srgb, var(--danger) 65%, transparent); }
+.cbtn.t-busy .st { animation: tileBusy 0.9s ease-in-out infinite alternate; }
+.cbtn:active .st { color: var(--bg-dark); text-shadow: none; }
+@keyframes tileBusy { to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .cbtn.t-busy .st { animation: none; } }
+
+/* ---------- Telemetry panels: the instrument above the buttons (instruments.js) ---------- */
+.ck-inst { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(4px, 1.4cqmin, 10px); }
+.ck-inst + .ck-pb { margin-top: clamp(4px, 1.4cqmin, 10px); }
+#cockpit.editing .ck-inst { pointer-events: none; opacity: 0.3; }
+.in-svg { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible;
+  /* its own layer: Chrome on Android drew the faint fills lighter in one raster tile than in the next,
+     a band across the shield ring (found on a tablet) */
+  will-change: transform; }
+.in-svg text { font-family: var(--font); text-anchor: middle; }
+.in-svg text.start { text-anchor: start; }
+.in-svg text.end { text-anchor: end; }
+.in-track { fill: none; stroke: color-mix(in srgb, var(--primary) 16%, transparent); stroke-width: 10; }
+.in-val { fill: none; stroke: var(--primary); stroke-width: 10; }
+/* glows are wider faint strokes underneath (lit() in instruments.js), never a filter: Chrome on Android
+   draws a drop-shadow on SVG as a lighter box */
+.in-val-glow, .in-shd-arc-glow { fill: none; stroke: var(--primary); stroke-width: 18; opacity: 0.22; }
+.in-shd-arc-glow { stroke-width: 23; }
+.in-val.warn, .in-shd-arc.warn, .in-val-glow.warn, .in-shd-arc-glow.warn { stroke: var(--warn); }
+.in-val.danger, .in-shd-arc.danger, .in-val-glow.danger, .in-shd-arc-glow.danger { stroke: var(--danger); }
+.in-dot { fill: var(--text); }
+.in-tick { stroke: color-mix(in srgb, var(--primary) 60%, transparent); stroke-width: 1.5; }
+.in-tick-lab { fill: color-mix(in srgb, var(--text) 75%, transparent); font-size: 9px; letter-spacing: 1px; }
+.in-big { fill: var(--text); font-size: 42px; font-weight: 700; letter-spacing: 1px; }
+.in-ring-num { fill: var(--text); font-size: 30px; font-weight: 700; }
+.in-unit { fill: color-mix(in srgb, var(--text) 60%, transparent); font-size: 10px; letter-spacing: 2px; }
+.in-unit.strong { fill: var(--primary); font-weight: 700; font-size: 12px; }
+.in-unit.warn { fill: var(--warn); }
+.in-unit.danger { fill: var(--danger); }
+.in-tape { fill: color-mix(in srgb, var(--primary) 7%, transparent); }
+.in-caret { fill: var(--primary); }
+.in-hdg-box { fill: var(--bg-dark); stroke: var(--primary); stroke-width: 1; }
+.in-hdg-val { fill: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.in-shd-track { fill: none; stroke: color-mix(in srgb, var(--primary) 13%, transparent); stroke-width: 13; }
+.in-shd-arc { fill: none; stroke: var(--primary); stroke-width: 13; }
+.in-shd-lab { fill: var(--text); font-size: 17px; font-weight: 700; }
+.in-shd-lab.warn { fill: var(--warn); }
+.in-shd-lab.danger { fill: var(--danger); }
+.in-hull { fill: color-mix(in srgb, var(--primary) 14%, transparent); stroke: var(--primary); stroke-width: 1.6; stroke-linejoin: round; }
+.in-hull-line { fill: none; stroke: color-mix(in srgb, var(--primary) 45%, transparent); stroke-width: 1; }
+.in-ecg-line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }
+
+/* Readouts: label, value, unit and an optional bar */
+.in-rd {
+  /* one line: the name on the left, the value and its unit on the right, the bar under them */
+  --c: 6px; display: grid; grid-template: "l v u" minmax(0, 1fr) "b b b" auto / minmax(0, 1fr) auto auto; align-items: center; align-content: center; column-gap: 0.35em;
+  min-width: 0; min-height: 0; padding: clamp(3px, 1.2cqmin, 8px) clamp(6px, 1.8cqmin, 10px);
+  background: color-mix(in srgb, var(--primary) 8%, transparent); border-left: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+}
+.in-rd-l { grid-area: l; font-size: clamp(8px, 2.3cqmin, 12px); letter-spacing: 0.16em; opacity: 0.65; white-space: nowrap; }
+.in-rd > .in-rd-l { font-size: clamp(10px, 3.4cqmin, 17px); font-weight: 700; letter-spacing: 0.1em; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; }
+.in-rd-v { grid-area: v; font-size: clamp(14px, 6cqmin, 34px); line-height: 1; color: var(--text); white-space: nowrap; overflow: hidden; }
+.in-rd-u { grid-area: u; font-size: clamp(8px, 2.4cqmin, 13px); opacity: 0.6; letter-spacing: 1px; }
+.in-rd-bar { grid-area: b; height: 4px; margin-top: 4px; background: color-mix(in srgb, var(--primary) 15%, transparent); }
+.in-rd-fill { display: block; height: 100%; width: 0; background: var(--primary); box-shadow: 0 0 6px var(--primary); transition: width 0.15s linear; }
+.in-rd.nobar .in-rd-bar { display: none; }
+.in-rd.t-warn { border-left-color: var(--warn); }
+.in-rd.t-warn .in-rd-v { color: var(--warn); }
+.in-rd.t-warn .in-rd-fill { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+.in-rd.t-danger { border-left-color: var(--danger); }
+.in-rd.t-danger .in-rd-v { color: var(--danger); }
+.in-rd.t-danger .in-rd-fill { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.in-unit-t { color: var(--primary); font-weight: 700; font-size: clamp(11px, 3.2cqmin, 18px); letter-spacing: 0.08em; white-space: nowrap; }
+.in-none { opacity: 0.5; letter-spacing: 0.2em; font-size: clamp(11px, 3.4cqmin, 18px); }
+
+/* PILOT */
+.in-pilot { display: grid; grid-template: "hdg hdg" minmax(0, 0.17fr) "spd side" minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr); }
+.in-pilot .a-hdg { grid-area: hdg; min-height: 0; }
+.in-pilot .a-spd { grid-area: spd; min-height: 0; }
+.in-pilot .a-side { grid-area: side; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: clamp(3px, 1cqmin, 8px); }
+@container panel (aspect-ratio < 0.8) {
+  .in-pilot { grid-template: "hdg" minmax(0, 0.12fr) "spd" minmax(0, 1fr) "side" minmax(0, 0.5fr) / minmax(0, 1fr); }
+  .in-pilot .a-side { grid-template-columns: 1fr 1fr; }
+}
+
+/* NAV / QUANTUM */
+.in-nav { display: grid; grid-template: "ring info" minmax(0, 1fr) "fuel fuel" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+.in-nav .a-ring { grid-area: ring; min-height: 0; padding: 2%; }
+.in-nav .a-info { grid-area: info; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(3px, 1.2cqmin, 8px); }
+.in-nav .a-fuel { grid-area: fuel; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(4px, 1.4cqmin, 10px); }
+.in-dest {
+  font-size: clamp(13px, 4.6cqmin, 26px); font-weight: 700; color: var(--primary); letter-spacing: 0.04em; line-height: 1.1;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-transform: uppercase;
+}
+@container panel (aspect-ratio < 0.8) {
+  .in-nav { grid-template: "ring" minmax(0, 1fr) "info" auto "fuel" auto / minmax(0, 1fr); }
+}
+
+/* WARNINGS */
+.in-mc {
+  --c: 10px; flex: 0 0 clamp(34px, 15cqh, 76px); display: grid; place-items: center;
+  font-size: clamp(12px, 4.8cqmin, 28px); font-weight: 700; letter-spacing: 0.24em; color: var(--dim);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.in-mc.caution { background: var(--warn); color: #1a1200; box-shadow: 0 0 18px var(--warn); }
+.in-mc.alarm { background: var(--danger); color: #fff; animation: ckFlash 0.9s steps(1) infinite; }
+.in-annun { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(3px, 1.1cqmin, 8px); }
+@container panel (aspect-ratio < 0.8) { .in-annun { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.in-ann {
+  display: grid; place-items: center; min-width: 0;
+  font-size: clamp(11px, 4.2cqmin, 24px); font-weight: 700; letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--text) 28%, transparent); background: color-mix(in srgb, var(--bg-dark) 70%, black);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+.in-ann.ok { color: color-mix(in srgb, var(--primary) 80%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent); }
+.in-ann.warn { background: var(--warn); color: #1a1200; box-shadow: 0 0 14px color-mix(in srgb, var(--warn) 70%, transparent); }
+.in-ann.danger { background: var(--danger); color: #fff; box-shadow: 0 0 14px color-mix(in srgb, var(--danger) 70%, transparent); }
+.in-ann.flash { animation: ckFlash 0.9s steps(1) infinite; }
+
+/* SHIP STATUS */
+.in-ship { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; min-height: 0; flex: none; }
+.in-ship b { font-size: clamp(14px, 5.5cqmin, 30px); color: var(--primary); letter-spacing: 0.08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
+.in-ship span { font-size: clamp(10px, 3cqmin, 16px); opacity: 0.6; overflow: hidden; text-overflow: ellipsis; }
+.in-bars { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: clamp(3px, 1cqmin, 8px); }
+.in-chips { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(3px, 1cqmin, 6px); }
+@container panel (aspect-ratio < 0.8) { .in-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.in-chip {
+  display: grid; place-items: center; padding: clamp(3px, 1cqmin, 8px) 0; font: 700 clamp(9px, 2.8cqmin, 14px) var(--mono); letter-spacing: 1px;
+  color: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+}
+.in-chip.on { color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
+.in-chip.off { color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 60%, transparent); }
+
+/* ARMAMENT */
+.in-arm-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.in-arm-head b { font-size: clamp(13px, 4.4cqmin, 24px); color: var(--primary); letter-spacing: 0.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in-arm-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: clamp(2px, 0.8cqmin, 6px); }
+.in-arm-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: clamp(2px, 0.9cqmin, 7px) clamp(6px, 1.6cqmin, 10px); font-size: clamp(10px, 3cqmin, 16px);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.in-arm-dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: color-mix(in srgb, var(--text) 30%, transparent); }
+.in-arm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.06em; }
+.in-arm-st { font: 700 0.8em var(--mono); letter-spacing: 1px; opacity: 0.6; }
+.in-arm-row.ready .in-arm-dot { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+.in-arm-row.ready .in-arm-st { color: var(--primary); opacity: 1; }
+.in-arm-row.off { opacity: 0.5; }
+.in-arm-row.off .in-arm-st { color: var(--warn); opacity: 1; }
+
+/* VITALS */
+.in-vitals { display: grid; grid-template: "rings" minmax(0, 1fr) "ecg" minmax(0, 0.26fr) "env" auto / minmax(0, 1fr); }
+.in-vitals .a-rings { grid-area: rings; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: clamp(2px, 1cqmin, 8px); }
+@container panel (aspect-ratio > 1.3) { .in-vitals .a-rings { grid-template-columns: repeat(4, 1fr); } }
+.in-rbox { min-height: 0; min-width: 0; }
+.in-vitals .a-ecg { grid-area: ecg; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.in-vitals .a-env { grid-area: env; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.4cqmin, 10px); }
+
+/* CONTRACT */
+.in-contract { gap: clamp(4px, 1.8cqmin, 12px); }
+.in-ctr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.in-ctr-title {
+  font-size: clamp(15px, 6cqmin, 34px); font-weight: 700; color: var(--primary); line-height: 1.05; text-transform: uppercase; letter-spacing: 0.03em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.in-ctr-obj {
+  font-size: clamp(12px, 3.8cqmin, 20px); line-height: 1.2; padding-left: 1.1em; position: relative;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.in-ctr-obj:not(:empty)::before { content: '▸'; position: absolute; left: 0; color: var(--primary); }
+.in-ctr-prog { display: flex; gap: 4px; }
+.in-seg { flex: 1; height: clamp(6px, 1.8cqmin, 12px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent); }
+.in-seg.done { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+.in-seg.now { background: color-mix(in srgb, var(--primary) 35%, transparent); animation: tileBusy 1.2s ease-in-out infinite alternate; }
+.in-ctr-time { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+.in-ctr-clock { font: 700 clamp(22px, 14cqmin, 96px) var(--mono); color: var(--primary); letter-spacing: 0.04em; line-height: 1; text-shadow: 0 0 20px color-mix(in srgb, var(--primary) 45%, transparent); }
+.in-ctr-time.t-warn .in-ctr-clock { color: var(--warn); }
+.in-contract.none .in-ctr-title { color: var(--dim); text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .in-mc.alarm, .in-ann.flash, .in-seg.now { animation: none; }
+  .in-rd-fill { transition: none; }
+}
 
 /* 1024 px tablets: slightly tighter tabs so all 7 fit next to the three buttons on the right */
 @media (max-width: 1120px) {
   .tab-btn { padding: 4px 10px 6px; }
   .tab-l { font-size: 0.85rem; letter-spacing: 1px; }
   #theme-name { display: none; }
-}
-@media (max-width: 760px) {
-  .cpage { min-height: calc(var(--rows) * 8rem); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cpage.active { animation: none; }
 }
 
 /* ---------- GAME TELEMETRY (telemetry.js) ---------- */

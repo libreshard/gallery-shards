@@ -6,6 +6,54 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-22
+
+For LibreShard 0.8.0, like 4.0.x. Game Telemetry needs LibreShard 0.8.1 and the Star Citizen
+connector; the vitals, contract and armament panels need connector 1.1.0, which needs LibreShard
+0.8.2. The control profile and the keys are the same: there's no need to import it again.
+
+### Added
+
+- **Cockpit mode**, in place of the minimal mode. Each tab is a set of panels, and the screen
+  shows as many side by side as its shape fits: 2 on a tablet, 3 on a 16:9 monitor, 4 on a 32:9
+  strip, 5 at 4:1 and 1 on a phone, where you swipe from one to the next. A new install opens in
+  the Cockpit, and a saved minimal mode opens as the Cockpit too.
+  - A side bar holds the tabs for what you're doing now. **ALL** opens every tab, **Follow the
+    game**, **Arrange panels**, the full view with all the buttons, the theme and the settings.
+  - Swipe sideways with two fingers to change tab, even from a held button such as push to talk.
+  - Tap a panel's title to put another panel in that slot. **Arrange panels** lets you drag panels
+    between slots and the reserve, pin one to every tab and choose how many show at once. What you
+    arrange is saved for each screen shape, so the tablet and a wide strip keep their own layouts.
+- **Buttons show their state up front.** With the game connected, a button whose state the
+  connector knows shows its name small and its state big: ON or OFF, DOWN, UP or MOVING, NAV,
+  DECOUPLED in amber, each shield face's percentage, decoys and noise left. A lit button has a full
+  border and a stronger glow, and an off one is dimmed.
+- **Drawn instruments** in the telemetry panels, our own drawings that grow with the panel:
+  - pilot: heading tape, speedometer (SCM and NAV scales), altitude above the ground, vertical
+    speed, G and boost;
+  - shields: the four faces around an outline of your ship, with hull and total;
+  - quantum travel: spool ring, destination, distance, time left, hydrogen and quantum fuel;
+  - warnings: master caution and the ship's ten warning lights, with the countermeasures;
+  - ship status, armament (which guns are ready), vitals (health, oxygen, food and water in rings,
+    pulse, body and outside temperature, gravity) and the contract with its countdown.
+
+  Without the game they show dashes and keep their size, so the buttons don't move. With reduced
+  motion turned on in the system, nothing pulses or blinks. Without Game Telemetry, each tab has
+  panels with only buttons.
+- **Your ship's outline** in the shields panel: every ship and vehicle in the game has its own
+  sketch, a few straight lines drawn from the community's top views, without game artwork.
+- **Colors of your ship** (setting, on by default): in a ship, the theme changes to its maker's.
+  On foot, or in a ship whose maker has no theme here, it shows the theme you chose. Picking a
+  maker by hand in a ship keeps it until you leave that ship.
+
+### Changed
+
+- With **Follow the game** off, the side bar shows every tab, since you change them by hand.
+- Readouts put their name and value on one line ("BOOST 100 %").
+
+### Removed
+
+- The minimal mode: the Cockpit replaces it.
 ## [4.0.1] - 2026-12-22
 
 For LibreShard 0.8.0, like 4.0.0. The control profile is the same.
@@ -122,7 +170,11 @@ First public release, for LibreShard 0.1.0.
 - All material from the game's official fan kit (maker logos, the wallpaper) and the third-party icon
   pack: they can't be redistributed. The background is now drawn with CSS.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v3.2.0...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.0...HEAD
+[5.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.1...sc-mfd-v5.0.0
+[4.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.0...sc-mfd-v4.0.1
+[4.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v3.3.0...sc-mfd-v4.0.0
+[3.3.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v3.2.0...sc-mfd-v3.3.0
 [3.2.0]: https://github.com/libreshard/gallery-shards/releases/tag/sc-mfd-v3.2.0
 [3.1.0]: https://github.com/libreshard/libreshard-sc-mfd/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/libreshard/libreshard-sc-mfd/releases/tag/v3.0.0

@@ -123,6 +123,54 @@ window.MFD_TELEMETRY = {
     v_set_flight_mode: (s) => s['ship.mode'] === 'scm',
   },
 
+  // The game's action name → what its tile shows big in the Cockpit panels: [text, tone], the tone
+  // being 'on', 'off', 'warn', 'danger' or 'busy' (pulses: something is moving). Undefined while the
+  // key has no value (on foot, say) leaves the tile with its name big, as without telemetry. The
+  // texts are in English, like the game's own displays.
+  state: (() => {
+    const onOff = (v, yes = 'ON', no = 'OFF') => (typeof v === 'boolean' ? (v ? [yes, 'on'] : [no, 'off']) : undefined);
+    // landing gear, VTOL and transformation: deployed, retracted, or on the way
+    const deploy = (v, down, up) => {
+      if (!v) return undefined;
+      if (v === 'deployed') return [down, 'on'];
+      if (v === 'retracted') return [up, 'off'];
+      if (v === 'deploying' || v === 'retracting') return ['MOVING', 'busy'];
+      return [v.toUpperCase(), 'warn'];
+    };
+    const percent = (v) => (typeof v === 'number' ? [Math.round(v) + '%', v < 25 ? 'danger' : v < 50 ? 'warn' : 'on'] : undefined);
+    const left = (v) => (typeof v === 'number' ? [String(v), v === 0 ? 'danger' : v < 5 ? 'warn' : 'on'] : undefined);
+    const QUANTUM = { traveling: ['TRAVELING', 'on'], aligning: ['ALIGNING', 'busy'], idle: ['IDLE', 'off'], off: ['OFF', 'off'] };
+    return {
+      v_flightready: (s) => onOff(s['power.ship'], 'READY'),
+      v_power_toggle: (s) => onOff(s['power.ship']),
+      v_lights: (s) => onOff(s['ship.lights']),
+      v_light_amplification_toggle: (s) => onOff(s['ship.night-vision']),
+      v_master_mode_cycle_long: (s) => (s['ship.mode'] ? [s['ship.mode'].toUpperCase(), s['ship.mode-spooled'] === false ? 'busy' : 'on'] : undefined),
+      // decoupled is worth a glance: amber
+      v_ifcs_vector_decoupling_toggle: (s) => (typeof s['flight.coupled'] === 'boolean' ? (s['flight.coupled'] ? ['COUPLED', 'on'] : ['DECOUPLED', 'warn']) : undefined),
+      v_ifcs_throttle_swap_mode: (s) => onOff(s['flight.cruise']),
+      v_ifcs_speed_limiter_toggle: (s) => onOff(s['flight.speed-limiter']),
+      v_ifcs_toggle_esp: (s) => onOff(s['flight.esp']),
+      v_ifcs_toggle_gforce_safety: (s) => onOff(s['flight.gsafe']),
+      v_transform_cycle: (s) => deploy(s['ship.transform'], 'DEPLOYED', 'RETRACTED'),
+      v_toggle_landing_system: (s) => deploy(s['ship.gear'], 'DOWN', 'UP'),
+      v_vtol_toggle: (s) => deploy(s['ship.vtol'], 'ON', 'OFF'),
+      v_toggle_qdrive_engagement: (s) => (s['quantum.state'] ? QUANTUM[s['quantum.state']] || [s['quantum.state'].toUpperCase(), 'warn'] : undefined),
+      v_power_toggle_weapons: (s) => onOff(s['power.weapons']),
+      v_power_toggle_thrusters: (s) => onOff(s['power.engines']),
+      v_power_toggle_shields: (s) => onOff(s['power.shields']),
+      v_shield_raise_level_forward: (s) => percent(s['shields.front']),
+      v_shield_raise_level_back: (s) => percent(s['shields.back']),
+      v_shield_raise_level_left: (s) => percent(s['shields.left']),
+      v_shield_raise_level_right: (s) => percent(s['shields.right']),
+      v_shield_reset_level: (s) => percent(s['shields.level']),
+      v_weapon_gimbals_state_toggle: (s) => onOff(s['weapons.gimbals-locked'], 'LOCKED', 'GIMBALED'),
+      v_weapon_staggered_fire_toggle: (s) => onOff(s['weapons.staggered']),
+      v_weapon_countermeasure_decoy_launch: (s) => left(s['cm.decoys']),
+      v_weapon_countermeasure_noise_launch: (s) => left(s['cm.noise']),
+    };
+  })(),
+
   // The game's action name → a number shown on its button
   count: {
     v_weapon_countermeasure_decoy_launch: (s) => s['cm.decoys'],
