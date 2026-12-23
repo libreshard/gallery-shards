@@ -36,6 +36,7 @@ const settings = {
   order: {}, // mode id → the titles of its sections in the chosen order
   useApi: true, // run tap buttons through the Star Citizen connector while it's connected
   autoTab: true, // switch tabs with what the player does in the game
+  shipTheme: true, // while in a ship, the colors of its maker (the chosen theme stays in `theme`)
   // Cockpit mode, per layout (phone, tablet, wide, strip, bar), tab and variant (keys, tlm): what the
   // user put in each slot, pinned panels, how many at once; whether the game has ever connected (the
   // telemetry panels from then on, for good); the ships that used mining or salvage
@@ -494,11 +495,39 @@ const grid = $('theme-grid');
 function applyTheme(id) {
   const maker = MAKERS.find((m) => m[0] === id);
   if (!maker) return;
+  shown = id;
   document.documentElement.setAttribute('data-theme', id);
   for (const sw of ['theme-swatch', 'settings-theme-swatch']) $(sw).textContent = maker[2];
   $('theme-name').textContent = maker[1];
   $('settings-theme-name').textContent = maker[1];
   grid.querySelectorAll('.maker').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === id)));
+}
+
+// The theme of the ship you're in: by the maker's name the game sends (ship.manufacturer), or by the
+// class prefix when there's none. Makers without a theme here (Mirai, Greycat, Vanduul…) give null.
+const MAKER_WORDS = [['roberts', 'rsi'], ['aegis', 'aegis'], ['anvil', 'anvil'], ['aopoa', 'aopoa'], ['argo', 'argo'],
+  ['banu', 'banu'], ['consolidated', 'consolidated'], ['crusader', 'crusader'], ['drake', 'drake'], ['esperia', 'esperia'],
+  ['gatac', 'gatac'], ['kruger', 'kruger'], ['musashi', 'misc'], ['misc', 'misc'], ['origin', 'origin'], ['tumbril', 'tumbril']];
+const CLASS_PREFIX = { rsi: 'rsi', aegs: 'aegis', anvl: 'anvil', xian: 'aopoa', xnaa: 'aopoa', argo: 'argo', banu: 'banu',
+  cnou: 'consolidated', crus: 'crusader', drak: 'drake', espr: 'esperia', gama: 'gatac', krig: 'kruger', misc: 'misc',
+  orig: 'origin', tmbl: 'tumbril' };
+function shipMaker(s) {
+  if (!s || !s['ship.present']) return null;
+  const name = String(s['ship.manufacturer'] || '').toLowerCase();
+  if (name) { const m = MAKER_WORDS.find(([w]) => name.includes(w)); return m ? m[1] : null; }
+  const cls = String(s['ship.class'] || '').toLowerCase().split('_')[0];
+  return CLASS_PREFIX[cls] || null;
+}
+// The ship in which the user picked a theme by hand: their pick stays until they leave it
+let shown = null, heldIn = null;
+const shipKey = (s) => (s && s['ship.present'] && (s['ship.class'] || s['ship.name'])) || null;
+function refreshTheme() {
+  const s = connected() ? live.state : null;
+  const key = shipKey(s);
+  if (heldIn && heldIn !== key) heldIn = null;
+  const maker = settings.shipTheme && !heldIn ? shipMaker(s) : null;
+  const id = maker || settings.theme;
+  if (id !== shown) applyTheme(id);
 }
 
 // One card per maker; each carries its data-theme to show its colors
@@ -510,7 +539,8 @@ for (const [id, name, code] of MAKERS) {
   b.append(sw, el('span', null, name));
   b.addEventListener('click', () => {
     settings.theme = id;
-    applyTheme(id);
+    heldIn = settings.shipTheme && connected() && shipMaker(live.state) ? shipKey(live.state) : null;
+    refreshTheme();
     save();
     closeModal($('theme-modal'));
   });
@@ -589,6 +619,7 @@ function renderLive() {
   $('tlm-btn').dataset.state = on ? 'on' : live.status === 'error' || live.status === 'crashed' ? 'error' : 'off';
   $('tlm-btn').title = text;
   $('tlm-status').textContent = text;
+  refreshTheme();
   followGame();
 }
 
@@ -650,6 +681,7 @@ async function startTelemetry() {
 
 $('tlm-btn').addEventListener('click', () => openModal($('settings-modal')));
 $('api-toggle').addEventListener('change', (e) => { settings.useApi = e.target.checked; renderLive(); save(); });
+$('ship-theme-toggle').addEventListener('change', (e) => { settings.shipTheme = e.target.checked; heldIn = null; refreshTheme(); save(); });
 function setFollow(value) {
   settings.autoTab = value;
   $('auto-toggle').checked = value;
@@ -702,6 +734,7 @@ async function loadSaved() {
   if (data.order && typeof data.order === 'object') settings.order = data.order;
   if (typeof data.useApi === 'boolean') settings.useApi = data.useApi;
   if (typeof data.autoTab === 'boolean') settings.autoTab = data.autoTab;
+  if (typeof data.shipTheme === 'boolean') settings.shipTheme = data.shipTheme;
 }
 
 async function preload(srcs) {
@@ -739,11 +772,12 @@ async function warmIcons() {
 async function start() {
   Boot.part('sync', 0, t('boot.sync'));
   await loadSaved();
-  applyTheme(settings.theme);
+  refreshTheme();
   applyFont();
   applyView();
   $('api-toggle').checked = settings.useApi;
   $('auto-toggle').checked = settings.autoTab;
+  $('ship-theme-toggle').checked = settings.shipTheme;
   Boot.done('sync');
 
   // One page per frame, so the bar moves while they're built
