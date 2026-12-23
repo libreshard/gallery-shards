@@ -462,6 +462,9 @@ body.cockpit #cockpit {
 #cockpit #ck-cur { height: clamp(56px, 13vh, 92px); }
 #ck-cur .ck-caret { display: inline; font-size: 0.7rem; line-height: 1; }
 #ck-tabs { display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow: hidden; }
+/* with every tab in the rail (not following the game), they shrink to a finger's size before one
+   is left out for the menu (fitRail in cockpit.js) */
+:root:not([data-layout="phone"]) #ck-tabs .ck-tab { flex: 0 1 auto; min-height: 44px; }
 #cockpit .ck-tab.more { background: color-mix(in srgb, var(--primary) 18%, transparent); }
 .ck-burger {
   width: 1.2rem; height: 0.9rem;
