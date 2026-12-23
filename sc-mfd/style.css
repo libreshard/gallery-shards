@@ -447,7 +447,8 @@ body.cockpit #cockpit {
 .ck-tab > * { position: relative; z-index: 1; }
 .ck-tab .i { width: 1.3rem; height: 1.3rem; color: var(--primary); flex: none; }
 .ck-tab .tl, .ck-tab .ck-caret { display: none; }
-.ck-tab.on { background: var(--primary); color: var(--bg-dark); }
+/* with the ids: '#cockpit button { color: inherit }' would win, and a white theme hid the label */
+#cockpit .ck-tab.on, #ck-drawer .ck-tab.on { background: var(--primary); color: var(--bg-dark); }
 .ck-tab.on::before { background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 90%, white), var(--primary)); }
 .ck-tab.on .i { color: var(--bg-dark); }
 /* The current tab is bigger: it also opens the menu */

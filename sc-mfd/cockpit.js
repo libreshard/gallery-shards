@@ -444,13 +444,16 @@ window.createCockpit = function createCockpit(deps) {
 
   // ------------------------------------------------------------- gestures
   // One finger on a phone: next or previous panel. Two fingers anywhere: next or previous tab of the
-  // rail. Like shard-base/panel.js: a gesture that starts on a hold button doesn't count (it is
-  // already pressed), and the click and both fingers' release are swallowed on window in the capture
-  // phase, before shard-api.js could press a button.
+  // rail. The click and both fingers' release are swallowed on window in the capture phase, before
+  // shard-api.js could press a button.
+  // A finger on a hold button has already pressed its key when it lands. The one-finger swipe doesn't
+  // start there, but the two-finger one does (on SOCIAL, push to talk fills half the screen): once
+  // both fingers have moved far enough to be a gesture, the held key is released right away. A finger
+  // that stays still on a hold while the other taps is never a gesture.
   // The tab changes when the fingers lift, not while they move: changing it removes the elements under
   // the fingers, and Chrome on Android then sends their pointerup to the removed element, where window
   // never sees it (found on a tablet: the shard thought two fingers stayed down).
-  const pts = new Map(); // pointerId → { x0, y0, x, y, t0, hold }
+  const pts = new Map(); // pointerId → { x0, y0, x, y, t0, hold: the [data-hold] button under it }
   let two = null; // { ids, dir, armed }
   let one = null; // phone swipe: { id }
   let swallowUntil = 0;
@@ -471,6 +474,12 @@ window.createCockpit = function createCockpit(deps) {
     if (!to) { say(dir > 0 ? t('ck.last') : t('ck.first')); return; }
     goTab(to, dir > 0 ? 'next' : 'prev');
   }
+  // Releases what a hold button pressed, as shard-api.js does on the pointerup the gesture swallows
+  function unhold(b) {
+    if (b.hasAttribute('data-action-hold')) Shard.actionUp(b.dataset.actionHold);
+    else if (b.dataset.hold) Shard.release(b.dataset.hold);
+    b.classList.remove('is-active');
+  }
   // Only while the Cockpit shows and nothing covers it
   const free = () => on && !editing && drawer.hidden && picker.hidden && !document.querySelector('.modal:not([hidden])');
 
@@ -478,11 +487,11 @@ window.createCockpit = function createCockpit(deps) {
     if (e.pointerType === 'mouse' || !free()) return;
     // a new first finger: whatever was left of an earlier touch is stale
     if (e.isPrimary) { pts.clear(); two = null; one = null; if (swallowUntil > e.timeStamp + 400) swallowUntil = 0; }
-    pts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: e.timeStamp, hold: !!e.target.closest('.is-hold') });
+    pts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: e.timeStamp, hold: e.target.closest('[data-hold],[data-action-hold]') });
     if (pts.size === 1 && current && current.carousel && deck.contains(e.target) && !pts.get(e.pointerId).hold) one = { id: e.pointerId };
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
-      two = a.hold || b.hold ? null : { ids: [...pts.keys()], dir: 0, armed: false };
+      two = { ids: [...pts.keys()], dir: 0, armed: false };
       if (one) { one = null; movePhone(0); }
     }
     if (pts.size > 2) two = null;
@@ -501,7 +510,10 @@ window.createCockpit = function createCockpit(deps) {
       const far = Math.sign(dx[0]) === Math.sign(dx[1]) && Math.min(Math.abs(dx[0]), Math.abs(dx[1])) > need
         && Math.abs(dx[0] + dx[1]) > 1.5 * Math.abs(dy[0] + dy[1]);
       const dir = far ? (dx[0] < 0 ? 1 : -1) : 0;
-      if (dir) two.armed = true; // from here on, these fingers press nothing, even if they come back
+      if (dir && !two.armed) { // from here on, these fingers press nothing, even if they come back
+        two.armed = true;
+        for (const q of ps) if (q.hold) unhold(q.hold);
+      }
       if (dir !== two.dir) {
         two.dir = dir;
         const to = dir && targetTab(dir);
