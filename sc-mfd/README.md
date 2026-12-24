@@ -20,7 +20,7 @@ after the game's cockpit screens.
 
 ## Features
 
-- **Seven tabs** with the game's default keys: power distribution, shields, countermeasures, targeting,
+- **Ten tabs** with the game's default keys: power distribution, shields, countermeasures, targeting,
   quantum, landing, doors, mining and salvage heads, loadout, emotes and more.
 - **Cockpit mode:** each tab is a set of panels, and the screen shows as many side by side as fit:
   2 on a tablet, 3 on a monitor, 4 or 5 on a wide strip, 1 on a phone. Swipe sideways with two
