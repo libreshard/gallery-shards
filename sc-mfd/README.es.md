@@ -20,7 +20,7 @@ vehículos), con el estilo de las pantallas de la cabina.
 
 ## Características
 
-- **Siete pestañas** con las teclas por defecto del juego: reparto de energía, escudos,
+- **Diez pestañas** con las teclas por defecto del juego: reparto de energía, escudos,
   contramedidas, fijación de objetivos, quantum, aterrizaje, puertas, cabezales de minería y
   salvamento, equipo, emotes y más.
 - **Modo Cockpit:** cada pestaña es un conjunto de paneles, y la pantalla muestra tantos uno al lado
