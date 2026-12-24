@@ -180,6 +180,16 @@ window.MFD_TELEMETRY = {
   // it's huge and means nothing, so above this many meters the instruments leave it out
   aglMax: 10000,
 
+  // The mouse buttons (layout.js mouse) for one operator mode (player.mode): with the game connected,
+  // they're off in any other (a left click in combat mode fires the guns). Without the game they
+  // always work.
+  modeOnly: {
+    v_toggle_qdrive_engagement: ['quantum'],
+    v_weapon_toggle_launch_missile: ['missile'],
+    v_toggle_mining_laser_fire: ['mining'],
+    v_increase_mining_throttle: ['mining'],
+  },
+
   // Where the player is, for the tab and the side bar: `s`, or the state to read that from. When you
   // sit down the game sends the seat a few seconds before the vehicle, and when you get up it drops
   // the vehicle a few seconds before the seat; some vehicles (the Ursa) never send one. So while

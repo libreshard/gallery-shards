@@ -56,8 +56,8 @@ las pantallas de la cabina.
    `sc-mfd-<versión>.libreshard` desde los
    [releases](https://github.com/libreshard/gallery-shards/releases?q=sc-mfd) de este repositorio y
    haz doble clic en él, o arrástralo a la ventana de LibreShard en tu PC.
-2. LibreShard muestra una revisión con todas las teclas que el shard puede pulsar (173). Revísala e
-   instala.
+2. LibreShard muestra una revisión con todas las teclas que el shard puede pulsar (168), y el ratón,
+   que usan cinco botones. Revísala e instala.
 
 ### Asignar las acciones que no tienen tecla por defecto
 
@@ -69,10 +69,13 @@ el perfil de controles incluido, **LibreShard MFD**, las asigna en el juego:
    `LibreShard_MFD.xml` a `StarCitizen\LIVE\user\client\0\controls\mappings`.
 2. En el juego: **Opciones → Asignación de teclas → Perfiles de control → LibreShard MFD**.
 
-El perfil solo añade esas asignaciones; las demás acciones conservan su tecla por defecto. Los ajustes
-del shard (el engranaje de su barra superior) repiten estos pasos. Tras una actualización del juego o
-una versión nueva del shard, vuelve a cargar el perfil: una actualización puede borrar asignaciones,
-y SC 5.0 movió algunas acciones.
+El perfil solo añade esas asignaciones; las demás acciones conservan su tecla por defecto. Cinco
+botones (Engage quantum, Next mode, Launch, Fire laser y Power +) mandan en su lugar la entrada de
+ratón por defecto del juego, porque una tecla en el perfil la reemplazaría. Con Game Telemetry, los
+de un modo de operador se apagan en los demás, para que su clic izquierdo no dispare las armas. Los
+ajustes del shard (el engranaje de su barra superior) repiten estos pasos. Tras una actualización del
+juego o una versión nueva del shard, vuelve a cargar el perfil: una actualización puede borrar
+asignaciones, y SC 5.0 movió algunas acciones.
 
 ## Modo Cockpit
 

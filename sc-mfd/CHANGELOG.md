@@ -9,15 +9,22 @@ All notable changes are listed here. The format follows
 ## [5.0.2] - 2026-12-23
 
 For LibreShard 0.8.0, like 5.0.1. **Load the control profile again** (see the README): SC 5.0 moved
-the door actions, so the old profile's door bindings no longer work.
+the door actions, so the old profile's door bindings no longer work. The update asks for one more
+permission, the mouse, for five buttons.
 
 ### Fixed
 
 Found with the game (5.0.205) and the Star Citizen connector 1.1.0:
 
-- **Engage quantum** opened the mobiGlas when the game had dropped its binding (the game then reads
-  Right Ctrl + F11 as F11). With Game Telemetry it now runs through the connector, as a tap; without
-  it, it still holds its key.
+- **Engage quantum** opened the mobiGlas, and **Next mode**, **Launch** (missiles), **Fire laser**
+  and **Power +** (mining) did nothing or pressed something else. The game has one keyboard-and-mouse
+  input per action: it kept their default mouse input, dropped the profile's key, and read the key's
+  combo as the bare key (Right Ctrl + F11 as F11, which opens the mobiGlas). These five buttons now
+  send that mouse input (left button, middle button, wheel up) with LibreShard's mouse, and the
+  profile no longer binds them. With Game Telemetry, Engage quantum (now a tap) and Next mode run
+  through the connector, and Engage quantum, Launch, Fire laser and Power + only work in their
+  operator mode (quantum, missiles, mining): in any other, a left click could fire the guns. Without
+  Game Telemetry they always work.
 - The door buttons (open, close, lock, unlock) and port lock: SC 5.0 moved those actions to the
   seat's controls, so the profile's bindings for them were dropped. The profile binds them there now.
 - **Mining mode** and **Salvage mode** pressed M, which in SC 5.0 cycles the industrial and refuel

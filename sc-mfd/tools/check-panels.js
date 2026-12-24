@@ -53,7 +53,8 @@ for (const [id, p] of Object.entries(panels)) {
       const screen = mode.screens.find((s) => s.title === title);
       const btn = screen && screen.items.find((x) => x && x.l === label);
       if (!btn) err(id, `reference that doesn't exist in ${p.mode}: ${it.ref}`);
-      else if (!allowed.has(btn.k.toLowerCase())) err(id, `${it.ref}: key ${btn.k} isn't in the manifest`);
+      else if (btn.k && !allowed.has(btn.k.toLowerCase())) err(id, `${it.ref}: key ${btn.k} isn't in the manifest`);
+      else if (btn.mouse && !manifest.permissions.pointer) err(id, `${it.ref}: a mouse button needs permissions.pointer`);
       if (!SHAPES.includes(it.s)) err(id, `${it.ref}: unknown shape "${it.s}"`);
       if (it.over && it.over.i && !ICONS.has(it.over.i)) err(id, `${it.ref}: unknown icon "${it.over.i}"`);
       if (seen.has(it.ref)) err(id, `${it.ref}: repeated`);

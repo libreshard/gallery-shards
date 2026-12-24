@@ -5,6 +5,8 @@
 //  - If the action has a default key, k is that key.
 //  - If it hasn't, k is a free combo (RCtrl/RAlt + key) and bind: true. Those actions are bound by
 //    importing the LibreShard_MFD.xml profile in the game, which tools/build-profile.js generates.
+//  - If its default is a mouse input, the button sends that input (mouse, no k). The game has one
+//    keyboard-and-mouse input per action, so a profile key would take the mouse's place.
 // If you change a key here, regenerate the profile and add the key to the manifest's
 // permissions.keys (node tools/build-profile.js does both).
 //
@@ -16,7 +18,8 @@
 //                hold?: true | 'text'  → held while the finger is on it (the game tells tap and hold apart),
 //                guard?: true          → tap once to arm it first (dangerous actions),
 //                bind?: true           → no default key: the LibreShard MFD profile binds it,
-//                mouse?: 'mouse1'      → default mouse input the profile keeps when it adds the key,
+//                mouse?: 'mouse1' | 'mouse3' | 'mwheel_up' → instead of k: the left or middle button, or a
+//                                        notch of the wheel up (needs permissions.pointer),
 //                api?: true            → a hold button that, with the connector, is a tap of its action,
 //                hint?: a key in strings.js → a short line under the label,
 //                tone?: 'warn' | 'danger', span?: columns }
@@ -62,7 +65,7 @@ const OPERATOR = {
     { l: 'QUANTUM', k: 'rctrl+f5', a: 'seat_general/v_set_quantum_mode', i: 'quantum', bind: true },
     { l: 'MINING', k: 'rctrl+f6', a: 'seat_general/v_set_mining_mode', i: 'module', bind: true },
     { l: 'SALVAGE', k: 'rctrl+f7', a: 'seat_general/v_set_salvage_mode', i: 'salvage', bind: true },
-    { l: 'NEXT MODE', k: 'rctrl+f8', a: 'seat_general/v_operator_mode_cycle_forward', bind: true, mouse: 'mouse3', span: 2 },
+    { l: 'NEXT MODE', a: 'seat_general/v_operator_mode_cycle_forward', mouse: 'mouse3', span: 2 },
   ],
   note: 'note.ops',
 };
@@ -133,7 +136,7 @@ window.MFD_LAYOUT = [
       {
         title: 'QUANTUM', code: 'QT', cols: 1,
         items: [
-          { l: 'ENGAGE QUANTUM', k: 'rctrl+f11', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', bind: true, mouse: 'mouse1', hold: 'SPOOL', api: true, tone: 'warn' },
+          { l: 'ENGAGE QUANTUM', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', mouse: 'mouse1', hold: 'SPOOL', api: true, tone: 'warn' },
         ],
         readout: 'quantum',
         note: 'note.quantum',
@@ -236,7 +239,7 @@ window.MFD_LAYOUT = [
           { l: 'ARM −', k: 'ralt+b', a: 'spaceship_missiles/v_weapon_decrease_max_missiles', i: 'msl-down', bind: true },
           { l: 'RESET ARMED', k: 'alt+g', a: 'spaceship_missiles/v_weapon_reset_max_missiles' },
           { l: 'BOMB IMPACT PT.', k: 'alt+b', a: 'spaceship_missiles/v_weapon_bombing_toggle_desired_impact_point', i: 'bomb' },
-          { l: 'LAUNCH', k: 'ralt+m', a: 'spaceship_missiles/v_weapon_toggle_launch_missile', i: 'missiles', bind: true, mouse: 'mouse1', tone: 'danger', span: 2 },
+          { l: 'LAUNCH', a: 'spaceship_missiles/v_weapon_toggle_launch_missile', i: 'missiles', mouse: 'mouse1', tone: 'danger', span: 2 },
         ],
         note: 'note.missiles',
       },
@@ -251,8 +254,8 @@ window.MFD_LAYOUT = [
         title: 'MINING OPERATOR', code: 'MIN', cols: 2,
         items: [
           { l: 'MINING MODE', k: 'rctrl+f6', a: 'seat_general/v_set_mining_mode', i: 'module', bind: true, span: 2 },
-          { l: 'FIRE LASER', k: 'ralt+x', a: 'spaceship_mining/v_toggle_mining_laser_fire', bind: true, mouse: 'mouse1', tone: 'warn', span: 2 },
-          { l: 'POWER +', k: 'ralt+u', a: 'spaceship_mining/v_increase_mining_throttle', bind: true, mouse: 'maxis_z' },
+          { l: 'FIRE LASER', a: 'spaceship_mining/v_toggle_mining_laser_fire', mouse: 'mouse1', tone: 'warn', span: 2 },
+          { l: 'POWER +', a: 'spaceship_mining/v_increase_mining_throttle', mouse: 'mwheel_up' },
           { l: 'POWER −', k: 'ralt+j', a: 'spaceship_mining/v_decrease_mining_throttle', bind: true },
           { l: 'BEAM HIGH/LOW', k: 'alt+4', a: 'spaceship_mining/v_mining_use_permanent_modifier' },
           { l: 'ACTIONS (PIT)', k: 'alt+m', a: 'player_choice/pc_pit_miningmode_actions' },

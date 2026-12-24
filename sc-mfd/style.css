@@ -214,7 +214,10 @@ body::after {
 .kb { font: 0.62rem var(--mono); letter-spacing: 0.5px; opacity: 0.6; white-space: nowrap; }
 .meta .tag { margin-right: auto; }
 /* a hold button that runs as a tap through the connector (api: true in layout.js) */
-.mfd-btn[data-hold-key].via-api .meta .tag { display: none; }
+.mfd-btn[data-hold-key].via-api .meta .tag,
+.mfd-btn[data-mouse-hold].via-api .meta .tag { display: none; }
+/* A mouse button outside its operator mode (telemetry.js modeOnly) */
+.mfd-btn.mode-off { opacity: .35; cursor: not-allowed; }
 
 /* Three-column screens: icon above the label, everything centered */
 .dense .mfd-btn {

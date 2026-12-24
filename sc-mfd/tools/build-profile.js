@@ -5,7 +5,7 @@
 // folder:  node tools/build-profile.js
 //
 // The profile only binds the actions marked bind: true (the ones with no default key); every other
-// action keeps its default key. It's imported in the game from Options → Keybindings → Control Profiles.
+// action keeps its default key, and the buttons marked mouse keep the game's default mouse input. It's imported in the game from Options → Keybindings → Control Profiles.
 const fs = require('fs');
 const path = require('path');
 
@@ -31,9 +31,13 @@ const ALSO = {};
 
 const buttons = window.MFD_LAYOUT.flatMap((m) => m.screens.flatMap((s) => s.items)).filter(Boolean);
 
-// actionmap → action → { kb, mouse }
+// actionmap → action → keyboard combo
 const binds = new Map();
 const owner = new Map(); // combo → action (to catch a combo used twice)
+for (const b of buttons) {
+  if (!!b.k === !!b.mouse) throw new Error(`${b.l}: a button has either k or mouse`);
+  if (b.mouse && (b.bind || b.guard)) throw new Error(`${b.l}: a mouse button keeps the game's default and has no guard`);
+}
 for (const b of buttons.filter((x) => x.bind)) {
   const [map, action] = b.a.split('/');
   const kb = toSC(b.k);
@@ -41,7 +45,7 @@ for (const b of buttons.filter((x) => x.bind)) {
   owner.set(kb, action);
   for (const m of ALSO[action] || [map]) {
     if (!binds.has(m)) binds.set(m, new Map());
-    binds.get(m).set(action, { kb, mouse: b.mouse });
+    binds.get(m).set(action, kb);
   }
 }
 
@@ -58,11 +62,9 @@ const out = [
 ];
 for (const [map, actions] of binds) {
   out.push(` <actionmap name="${map}">`);
-  for (const [action, { kb, mouse }] of actions) {
+  for (const [action, kb] of actions) {
     out.push(`  <action name="${action}">`);
     out.push(`   <rebind input="kb1_${kb}"/>`);
-    // Keeps the default mouse input (fire, quantum…) when adding the keyboard one
-    if (mouse) out.push(`   <rebind input="mo1_${mouse}"/>`);
     out.push('  </action>');
   }
   out.push(' </actionmap>');
@@ -70,10 +72,12 @@ for (const [map, actions] of binds) {
 out.push('</ActionMaps>', '');
 fs.writeFileSync(path.join(root, 'LibreShard_MFD.xml'), out.join('\n'));
 
-// permissions.keys: every combo in the layout, once
+// permissions.keys: every combo in the layout, once; permissions.pointer for the mouse buttons
 const manifestPath = path.join(root, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-manifest.permissions.keys = [...new Set(buttons.map((b) => b.k.toLowerCase()))];
+manifest.permissions.keys = [...new Set(buttons.filter((b) => b.k).map((b) => b.k.toLowerCase()))];
+if (buttons.some((b) => b.mouse)) manifest.permissions.pointer = true;
+else delete manifest.permissions.pointer;
 
 // The connector's actions the tap buttons use (telemetry.js), each approved once as the connector's,
 // and the connector's state for the lights. A connector default needs LibreShard 0.8.0.
@@ -97,4 +101,4 @@ for (const g of Object.keys(T.actions)) {
 manifest.permissions.connectors = [T.connector];
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
-console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys, ${manifest.actions.length} connector actions`);
+console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys, ${buttons.filter((b) => b.mouse).length} mouse buttons, ${manifest.actions.length} connector actions`);

@@ -35,7 +35,6 @@
       "ralt+9",
       "alt+k",
       "ralt+c",
-      "rctrl+f11",
       "n",
       "alt+n",
       "k",
@@ -69,7 +68,6 @@
       "rctrl+f5",
       "rctrl+f6",
       "rctrl+f7",
-      "rctrl+f8",
       "f1",
       "f2",
       "f4",
@@ -112,9 +110,6 @@
       "ralt+b",
       "alt+g",
       "alt+b",
-      "ralt+m",
-      "ralt+x",
-      "ralt+u",
       "ralt+j",
       "alt+4",
       "alt+m",
@@ -192,7 +187,8 @@
     ],
     "connectors": [
       "star-citizen"
-    ]
+    ],
+    "pointer": true
   },
   "actions": [
     {

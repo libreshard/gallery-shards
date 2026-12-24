@@ -3,6 +3,7 @@
 // data-hold (held while the finger is on it). With the Star Citizen connector (telemetry.js), a tap
 // button also gets data-action while the connector is connected: it wins over data-key, so the
 // button runs the game action through the connector, and goes back to its key when it isn't.
+// A button whose game default is a mouse input (mouse in layout.js) sends it with Shard.pointer.
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -54,6 +55,47 @@ const keyLabel = (combo) => combo.split('+')
   .map((p) => KEY_LABEL[p] || (p.startsWith('numpad') ? 'NUM' + p.slice(6) : p.toUpperCase()))
   .join('+');
 
+/* ---------- Mouse buttons (layout.js mouse) ---------- */
+// The game's mouse input → what Shard.pointer sends, and its label
+const MOUSE = {
+  mouse1: { button: 'left', label: 'LMB' },
+  mouse3: { button: 'middle', label: 'MMB' },
+  mwheel_up: { wheel: -1, label: 'WHEEL ▲' }, // scroll() counts down as positive
+};
+const pointer = () => (window.Shard && Shard.pointer) || null;
+
+// A mouse button sends its input unless the connector runs its action (data-action: the viewer
+// sends that) or the telemetry says the game is in another operator mode (mode-off).
+function wireMouse(btn, b) {
+  const m = MOUSE[b.mouse];
+  const idle = () => !!btn.dataset.action || btn.classList.contains('mode-off') || !pointer();
+  if (!b.hold) {
+    btn.addEventListener('click', () => {
+      if (idle()) return;
+      if (m.wheel) pointer().scroll(0, m.wheel);
+      else pointer().click(m.button);
+    });
+    return;
+  }
+  // Held while the finger is on it, like data-hold; the release also comes if the finger slides off
+  let down = null;
+  const release = () => {
+    if (down === null) return;
+    const p = pointer();
+    down = null;
+    if (p) p.up(m.button);
+  };
+  btn.addEventListener('pointerdown', (e) => {
+    if (down !== null || idle()) return;
+    down = e.pointerId;
+    try { btn.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+    pointer().down(m.button);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    btn.addEventListener(type, (e) => { if (e.pointerId === down) release(); });
+  }
+}
+
 /* ---------- Game Telemetry (telemetry.js), through the Star Citizen connector ---------- */
 const TLM = window.MFD_TELEMETRY;
 // status: the connector's (connectorStatus), 'unsupported' before LibreShard 0.8, null if not approved
@@ -69,7 +111,7 @@ function applyApi(btn) {
   const id = btn.dataset.api;
   if (!id) return;
   const ready = apiReady(id);
-  const on = ready && (!btn.classList.contains('guard') || btn.classList.contains('armed'));
+  const on = ready && !btn.classList.contains('mode-off') && (!btn.classList.contains('guard') || btn.classList.contains('armed'));
   if (on) btn.dataset.action = id;
   else delete btn.dataset.action;
   // A hold button with api: true (layout.js) is a tap of the action while it runs, and holds its key
@@ -77,8 +119,8 @@ function applyApi(btn) {
   if (btn.dataset.holdKey) {
     if (on) btn.removeAttribute('data-hold');
     else btn.setAttribute('data-hold', btn.dataset.holdKey);
-    btn.classList.toggle('is-hold', !on);
   }
+  if (btn.dataset.holdKey || btn.dataset.mouseHold) btn.classList.toggle('is-hold', !on);
   btn.classList.toggle('via-api', ready);
 }
 
@@ -104,14 +146,22 @@ function makeButton(b) {
   btn.dataset.game = game;
   if (TLM.count[game]) meta.append(el('span', 'val'));
   if ((!b.hold || b.api) && TLM.actions[game]) btn.dataset.api = TLM.prefix + TLM.actions[game][0];
-  if (b.hold && btn.dataset.api) btn.dataset.holdKey = b.k;
-  meta.append(el('span', 'kb', keyLabel(b.k)));
+  if (b.hold && btn.dataset.api && b.k) btn.dataset.holdKey = b.k;
+  meta.append(el('span', 'kb', b.mouse ? MOUSE[b.mouse].label : keyLabel(b.k)));
   if (btn.dataset.api) meta.append(el('span', 'kb-api', 'TLM'));
   btn.append(meta);
 
   if (b.bind) btn.title = t('bindTitle', { key: keyLabel(b.k) });
   const attr = b.hold ? 'data-hold' : 'data-key';
   if (b.hold) btn.classList.add('is-hold');
+
+  if (b.mouse) {
+    btn.dataset.mouse = b.mouse;
+    if (b.hold) btn.dataset.mouseHold = '1';
+    wireMouse(btn, b);
+    applyApi(btn);
+    return btn;
+  }
 
   if (!b.guard) {
     btn.setAttribute(attr, b.k);
@@ -653,6 +703,9 @@ function decorateButtons(root) {
     btn.classList.toggle('lit', on && !!lit && lit(s) === true);
     const dim = TLM.dim[g];
     btn.classList.toggle('dim', on && !!dim && dim(s) === true);
+    // A button for one operator mode (telemetry.js modeOnly) is off in the others
+    const need = TLM.modeOnly[g];
+    btn.classList.toggle('mode-off', on && !!need && s['player.mode'] != null && !need.includes(s['player.mode']));
     const count = TLM.count[g];
     const val = btn.querySelector('.val');
     if (count && val) val.textContent = on && typeof count(s) === 'number' ? String(count(s)) : '';
