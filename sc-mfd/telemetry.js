@@ -118,11 +118,14 @@ window.MFD_TELEMETRY = {
   },
 
   // The game's action name → when its button is dimmed (it still works): the game takes the action
-  // but ignores it in that state. Flight and quantum modes only exist in NAV master mode (tried in
-  // 5.0: in SCM the game answers OK and stays in guns, missiles or scan).
+  // but ignores it in that state. Tried in 5.0: NAV master mode has the flight, quantum and scan
+  // modes, and SCM the guns, missiles and scan modes; in the other one the game answers OK and
+  // keeps its mode. (Going from NAV to SCM enters guns mode, unless the player was scanning.)
   dim: {
     v_set_flight_mode: (s) => s['ship.mode'] === 'scm',
     v_set_quantum_mode: (s) => s['ship.mode'] === 'scm',
+    v_set_guns_mode: (s) => s['ship.mode'] === 'nav',
+    v_set_missile_mode: (s) => s['ship.mode'] === 'nav',
   },
 
   // The game's action name → what its tile shows big in the Cockpit panels: [text, tone], the tone

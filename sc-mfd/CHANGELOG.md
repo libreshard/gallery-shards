@@ -22,7 +22,9 @@ new Refuel mode button to Right Ctrl + F8.
 
 ### Changed
 
-- The Quantum mode button dims in SCM, like Flight: the game only has those modes in NAV.
+- The operator mode buttons dim when the master mode doesn't have them (tried in the game): Flight
+  and Quantum in SCM, like Flight already did, and Guns and Missiles in NAV. To fight from NAV,
+  tap SCM: the game enters guns mode by itself.
 - Full view: the tabs are a little tighter so all ten fit on screens 1024 px wide or more, and the
   active one stays in sight when they don't.
 
