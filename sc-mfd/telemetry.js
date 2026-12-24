@@ -32,6 +32,7 @@ window.MFD_TELEMETRY = {
     v_ifcs_toggle_gforce_safety: ['flight.gsafe-toggle', { en: 'G-Safe on/off', es: 'Activar/desactivar G-Safe', fr: 'Activer/désactiver le G-Safe', pt: 'Ligar/desligar G-Safe' }],
     v_transform_cycle: ['transform.cycle', { en: 'Transform', es: 'Transformar', fr: 'Transformer', pt: 'Transformar' }],
     v_ifcs_reset_gmeter_max: ['flight.gmeter-reset', { en: 'Reset G-meter peak', es: 'Reiniciar pico de G', fr: 'Réinitialiser le pic de G', pt: 'Zerar pico de G' }],
+    v_toggle_qdrive_engagement: ['quantum.engage', { en: 'Engage quantum drive', es: 'Activar el motor cuántico', fr: 'Engager le moteur quantique', pt: 'Acionar o motor quântico' }],
     v_atc_request: ['comms.atc', { en: 'Request landing', es: 'Pedir aterrizaje', fr: 'Demander l\'atterrissage', pt: 'Pedir pouso' }],
     v_vtol_toggle: ['vtol.toggle', { en: 'VTOL on/off', es: 'Activar/desactivar VTOL', fr: 'Activer/désactiver le VTOL', pt: 'Ligar/desligar VTOL' }],
     v_toggle_docking_request: ['comms.docking', { en: 'Request docking', es: 'Pedir atraque', fr: 'Demander l\'amarrage', pt: 'Pedir acoplamento' }],
@@ -110,8 +111,6 @@ window.MFD_TELEMETRY = {
     v_set_mining_mode: (s) => s['player.mode'] === 'mining',
     v_set_salvage_mode: (s) => s['player.mode'] === 'salvage',
     v_toggle_scan_mode: (s) => s['player.mode'] === 'scanning',
-    v_toggle_mining_mode: (s) => s['player.mode'] === 'mining',
-    v_toggle_salvage_mode: (s) => s['player.mode'] === 'salvage',
     v_weapon_gimbals_state_toggle: (s) => s['weapons.gimbals-locked'],
     v_weapon_staggered_fire_toggle: (s) => s['weapons.staggered'],
   },
@@ -175,6 +174,20 @@ window.MFD_TELEMETRY = {
   count: {
     v_weapon_countermeasure_decoy_launch: (s) => s['cm.decoys'],
     v_weapon_countermeasure_noise_launch: (s) => s['cm.noise'],
+  },
+
+  // The radar altitude is the distance to the surface under the ship: in space or in quantum travel
+  // it's huge and means nothing, so above this many meters the instruments leave it out
+  aglMax: 10000,
+
+  // The mouse buttons (layout.js mouse) for one operator mode (player.mode): with the game connected,
+  // they're off in any other (a left click in combat mode fires the guns). Without the game they
+  // always work.
+  modeOnly: {
+    v_toggle_qdrive_engagement: ['quantum'],
+    v_weapon_toggle_launch_missile: ['missile'],
+    v_toggle_mining_laser_fire: ['mining'],
+    v_increase_mining_throttle: ['mining'],
   },
 
   // Where the player is, for the tab and the side bar: `s`, or the state to read that from. When you

@@ -53,7 +53,8 @@ screens.
    `sc-mfd-<version>.libreshard` from this repository's
    [releases](https://github.com/libreshard/gallery-shards/releases?q=sc-mfd) and double-click it,
    or drag it onto the LibreShard window on your PC.
-2. LibreShard shows a review with every key the shard may press (173). Check it and install.
+2. LibreShard shows a review with every key the shard may press (168), and the mouse, which five
+   buttons use. Check it and install.
 
 ### Bind the actions that have no default key
 
@@ -65,8 +66,12 @@ shard presses free combos for them (with **Right Ctrl** or **Right Alt**), and t
    `LibreShard_MFD.xml` to `StarCitizen\LIVE\user\client\0\controls\mappings`.
 2. In the game: **Options → Keybindings → Control Profiles → LibreShard MFD**.
 
-The profile only adds those bindings; every other action keeps its default key. The shard's settings
-(the gear in its top bar) repeat these steps.
+The profile only adds those bindings; every other action keeps its default key. Five buttons
+(Engage quantum, Next mode, Launch, Fire laser and Power +) send the game's default mouse input
+instead, because a key in the profile would take its place. With Game Telemetry, the ones for one
+operator mode turn off in the others, so their left click doesn't fire the guns. The shard's settings
+(the gear in its top bar) repeat these steps. After a game update or a new version of the shard,
+load the profile again: an update can reset bindings, and SC 5.0 moved some actions.
 
 ## Cockpit mode
 
@@ -128,8 +133,8 @@ Since 5.0 the game can share your ship's state with tools on your PC (Game Telem
   telemetry. Without the connector, or while the game is closed, every button uses its key again.
 - **The tab follows the game:** it switches to Flight, Combat, Mining, Salvage, Vehicle or On foot when
   you sit down, stand up or change operator mode. A tab you pick by hand stays until that changes.
-  The game doesn't send some vehicles, such as the Ursa: after 10 seconds seated without one, the
-  MFD switches to Vehicle.
+  The game doesn't send some ground vehicles, such as the Ursa: after 10 seconds seated without
+  one, the MFD switches to Vehicle.
 
 To set it up, install the connector and follow
 [its steps](https://github.com/libreshard/sc-connector#set-it-up). When you install or update the

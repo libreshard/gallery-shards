@@ -24,52 +24,19 @@
    <rebind input="kb1_ralt+9"/>
   </action>
  </actionmap>
- <actionmap name="spaceship_quantum">
-  <action name="v_toggle_qdrive_engagement">
-   <rebind input="kb1_rctrl+f11"/>
-   <rebind input="mo1_mouse1"/>
-  </action>
- </actionmap>
- <actionmap name="spaceship_general">
-  <action name="v_open_all_doors">
-   <rebind input="kb1_rctrl+insert"/>
-  </action>
-  <action name="v_close_all_doors">
-   <rebind input="kb1_rctrl+delete"/>
-  </action>
-  <action name="v_unlock_all_doors">
-   <rebind input="kb1_rctrl+home"/>
-  </action>
-  <action name="v_lock_all_doors">
-   <rebind input="kb1_rctrl+end"/>
-  </action>
- </actionmap>
- <actionmap name="vehicle_general">
-  <action name="v_open_all_doors">
-   <rebind input="kb1_rctrl+insert"/>
-  </action>
-  <action name="v_close_all_doors">
-   <rebind input="kb1_rctrl+delete"/>
-  </action>
-  <action name="v_unlock_all_doors">
-   <rebind input="kb1_rctrl+home"/>
-  </action>
-  <action name="v_lock_all_doors">
-   <rebind input="kb1_rctrl+end"/>
-  </action>
- </actionmap>
- <actionmap name="spaceship_scanning">
-  <action name="v_scanning_trigger_scan">
-   <rebind input="kb1_ralt+v"/>
-  </action>
-  <action name="v_inc_scan_focus_level">
-   <rebind input="kb1_ralt+e"/>
-  </action>
-  <action name="v_dec_scan_focus_level">
-   <rebind input="kb1_ralt+q"/>
-  </action>
- </actionmap>
  <actionmap name="seat_general">
+  <action name="v_open_all_doors">
+   <rebind input="kb1_rctrl+insert"/>
+  </action>
+  <action name="v_close_all_doors">
+   <rebind input="kb1_rctrl+delete"/>
+  </action>
+  <action name="v_unlock_all_doors">
+   <rebind input="kb1_rctrl+home"/>
+  </action>
+  <action name="v_lock_all_doors">
+   <rebind input="kb1_rctrl+end"/>
+  </action>
   <action name="v_set_flight_mode">
    <rebind input="kb1_rctrl+f1"/>
   </action>
@@ -91,9 +58,16 @@
   <action name="v_set_salvage_mode">
    <rebind input="kb1_rctrl+f7"/>
   </action>
-  <action name="v_operator_mode_cycle_forward">
-   <rebind input="kb1_rctrl+f8"/>
-   <rebind input="mo1_mouse3"/>
+ </actionmap>
+ <actionmap name="spaceship_scanning">
+  <action name="v_scanning_trigger_scan">
+   <rebind input="kb1_ralt+v"/>
+  </action>
+  <action name="v_inc_scan_focus_level">
+   <rebind input="kb1_ralt+e"/>
+  </action>
+  <action name="v_dec_scan_focus_level">
+   <rebind input="kb1_ralt+q"/>
   </action>
  </actionmap>
  <actionmap name="spaceship_defensive">
@@ -131,20 +105,8 @@
   <action name="v_weapon_decrease_max_missiles">
    <rebind input="kb1_ralt+b"/>
   </action>
-  <action name="v_weapon_toggle_launch_missile">
-   <rebind input="kb1_ralt+m"/>
-   <rebind input="mo1_mouse1"/>
-  </action>
  </actionmap>
  <actionmap name="spaceship_mining">
-  <action name="v_toggle_mining_laser_fire">
-   <rebind input="kb1_ralt+x"/>
-   <rebind input="mo1_mouse1"/>
-  </action>
-  <action name="v_increase_mining_throttle">
-   <rebind input="kb1_ralt+u"/>
-   <rebind input="mo1_maxis_z"/>
-  </action>
   <action name="v_decrease_mining_throttle">
    <rebind input="kb1_ralt+j"/>
   </action>
