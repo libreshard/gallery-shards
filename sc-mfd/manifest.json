@@ -2,12 +2,12 @@
   "id": "sc-mfd",
   "name": "SC MFD",
   "author": "LibreShard",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "minAppVersion": "0.8.0",
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/sc-mfd",
   "icon": "🚀",
-  "description": "Cockpit MFD for SC: panels for flight, combat, mining, salvage, on foot, social and vehicles. With Game Telemetry, drawn instruments and your ship's state",
+  "description": "Cockpit MFD for SC: ten tabs, from flight, quantum and scanning to mining, refuel and on foot. With Game Telemetry, drawn instruments and your ship's state",
   "tags": [
     "games"
   ],
@@ -68,6 +68,7 @@
       "rctrl+f5",
       "rctrl+f6",
       "rctrl+f7",
+      "rctrl+f8",
       "f1",
       "f2",
       "f4",
@@ -835,6 +836,25 @@
       "default": {
         "connector": "star-citizen",
         "action": "mode.salvage"
+      }
+    },
+    {
+      "id": "game.mode.refuel",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Refuel mode",
+        "es": "Modo repostaje",
+        "fr": "Mode ravitaillement",
+        "pt": "Modo reabastecimento"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "mode.refuel"
       }
     },
     {

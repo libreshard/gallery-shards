@@ -65,7 +65,8 @@ const OPERATOR = {
     { l: 'QUANTUM', k: 'rctrl+f5', a: 'seat_general/v_set_quantum_mode', i: 'quantum', bind: true },
     { l: 'MINING', k: 'rctrl+f6', a: 'seat_general/v_set_mining_mode', i: 'module', bind: true },
     { l: 'SALVAGE', k: 'rctrl+f7', a: 'seat_general/v_set_salvage_mode', i: 'salvage', bind: true },
-    { l: 'NEXT MODE', a: 'seat_general/v_operator_mode_cycle_forward', mouse: 'mouse3', span: 2 },
+    { l: 'REFUEL', k: 'rctrl+f8', a: 'seat_general/v_set_refuel_mode', i: 'fuel', bind: true },
+    { l: 'NEXT MODE', a: 'seat_general/v_operator_mode_cycle_forward', mouse: 'mouse3' },
   ],
   note: 'note.ops',
 };
@@ -99,6 +100,77 @@ const HUD = {
   ],
 };
 
+const FLIGHT_MODES = {
+  title: 'FLIGHT MODES', code: 'IFCS', cols: 2,
+  items: [
+    { l: 'SCM', k: 'rctrl+f9', a: 'spaceship_movement/v_master_mode_set_scm', i: 'flight', bind: true },
+    { l: 'NAV', k: 'rctrl+f10', a: 'spaceship_movement/v_master_mode_set_nav', i: 'quantum', bind: true },
+    { l: 'MASTER MODE', k: 'b', a: 'spaceship_movement/v_master_mode_cycle_long', hold: 'CYCLE', span: 2 },
+    { l: 'COUPLED', k: 'c', a: 'spaceship_movement/v_ifcs_vector_decoupling_toggle', i: 'coupled' },
+    { l: 'CRUISE', k: 'alt+c', a: 'spaceship_movement/v_ifcs_throttle_swap_mode', i: 'cruise' },
+    { l: 'SPEED LIMITER', k: 'rctrl+f12', a: 'spaceship_movement/v_ifcs_speed_limiter_toggle', i: 'limiter', bind: true },
+    { l: 'SPACEBRAKE', k: 'x', a: 'spaceship_movement/v_space_brake', hold: true },
+    { l: 'ESP', k: 'ralt+8', a: 'spaceship_movement/v_ifcs_toggle_esp', i: 'gimbal', bind: true },
+    { l: 'G-SAFE', k: 'ralt+9', a: 'spaceship_movement/v_ifcs_toggle_gforce_safety', bind: true },
+    { l: 'TRANSFORM', k: 'alt+k', a: 'spaceship_movement/v_transform_cycle' },
+    { l: 'ACCEL. RESET', k: 'ralt+c', a: 'spaceship_movement/v_ifcs_reset_gmeter_max' },
+  ],
+};
+
+const QUANTUM = {
+  title: 'QUANTUM', code: 'QT', cols: 1,
+  items: [
+    { l: 'ENGAGE QUANTUM', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', mouse: 'mouse1', hold: 'SPOOL', api: true, tone: 'warn' },
+  ],
+  readout: 'quantum',
+  note: 'note.quantum',
+};
+
+const DOCKING = {
+  title: 'LANDING / DOCKING', code: 'LND', cols: 2,
+  items: [
+    { l: 'LANDING GEAR', k: 'n', a: 'spaceship_movement/v_toggle_landing_system', i: 'gear', hold: 'AUTOLAND', span: 2 },
+    { l: 'REQUEST LANDING', k: 'alt+n', a: 'spaceship_movement/v_atc_request', i: 'land-req' },
+    { l: 'VTOL', k: 'k', a: 'spaceship_movement/v_vtol_toggle', i: 'vtol' },
+    { l: 'DOCKING / CARGO', k: 'ralt+n', a: 'spaceship_docking/v_toggle_docking_request', hint: 'hint.docking' },
+    { l: 'DOCKING CAM', k: '0', a: 'spaceship_docking/v_dock_toggle_view', hold: true },
+    { l: 'HAIL TARGET', k: '9', a: 'spaceship_target_hailing/v_target_hail', span: 2 },
+  ],
+};
+
+const TARGETING = {
+  title: 'TARGETING', code: 'TGT', cols: 3,
+  items: [
+    { l: 'CYCLE IN VIEW', k: 't', a: 'spaceship_targeting_advanced/v_target_cycle_in_view_fwd', hold: 'AUTO TGT', span: 2 },
+    { l: 'UNLOCK', k: 'alt+t', a: 'spaceship_targeting/v_target_unlock' },
+    { l: 'ATTACKERS', k: '4', a: 'spaceship_targeting_advanced/v_target_cycle_attacker_fwd' },
+    { l: 'HOSTILES', k: '5', a: 'spaceship_targeting_advanced/v_target_cycle_hostile_fwd' },
+    { l: 'FRIENDLIES', k: '6', a: 'spaceship_targeting_advanced/v_target_cycle_friendly_fwd' },
+    { l: 'ALL', k: '7', a: 'spaceship_targeting_advanced/v_target_cycle_all_fwd' },
+    { l: 'SUB-TARGET', k: 'r', a: 'spaceship_targeting_advanced/v_target_cycle_subitem_fwd', i: 'sub-next' },
+    { l: 'SUB RESET', k: 'alt+r', a: 'spaceship_targeting_advanced/v_target_cycle_subitem_reset', i: 'sub-reset' },
+    { l: 'LOOK AHEAD', k: 'alt+l', a: 'spaceship_targeting/v_look_ahead_enable', span: 3 },
+  ],
+};
+
+const PINS = {
+  title: 'PINS', code: 'PIN', cols: 3,
+  items: [
+    { l: 'LOCK 1', k: '1', a: 'spaceship_targeting/v_target_toggle_lock_index_1' },
+    { l: 'LOCK 2', k: '2', a: 'spaceship_targeting/v_target_toggle_lock_index_2' },
+    { l: 'LOCK 3', k: '3', a: 'spaceship_targeting/v_target_toggle_lock_index_3' },
+    { l: 'PIN 1', k: 'alt+1', a: 'spaceship_targeting/v_target_toggle_pin_index_1' },
+    { l: 'PIN 2', k: 'alt+2', a: 'spaceship_targeting/v_target_toggle_pin_index_2' },
+    { l: 'PIN 3', k: 'alt+3', a: 'spaceship_targeting/v_target_toggle_pin_index_3' },
+    { l: 'CLEAR PINS', k: '0', a: 'spaceship_targeting/v_target_remove_all_pins', span: 3 },
+  ],
+};
+
+const REFUELING = {
+  title: 'REFUELING', code: 'REF', cols: 1,
+  items: [{ l: 'REFUEL MODE', k: 'rctrl+f8', a: 'seat_general/v_set_refuel_mode', i: 'fuel', bind: true }],
+};
+
 window.MFD_LAYOUT = [
   {
     id: 'flight', label: 'FLIGHT',
@@ -117,41 +189,9 @@ window.MFD_LAYOUT = [
           { l: 'SELF DESTRUCT', k: 'backspace', a: 'spaceship_general/v_self_destruct', guard: true, hold: true, tone: 'danger', span: 2 },
         ],
       },
-      {
-        title: 'FLIGHT MODES', code: 'IFCS', cols: 2,
-        items: [
-          { l: 'SCM', k: 'rctrl+f9', a: 'spaceship_movement/v_master_mode_set_scm', i: 'flight', bind: true },
-          { l: 'NAV', k: 'rctrl+f10', a: 'spaceship_movement/v_master_mode_set_nav', i: 'quantum', bind: true },
-          { l: 'MASTER MODE', k: 'b', a: 'spaceship_movement/v_master_mode_cycle_long', hold: 'CYCLE', span: 2 },
-          { l: 'COUPLED', k: 'c', a: 'spaceship_movement/v_ifcs_vector_decoupling_toggle', i: 'coupled' },
-          { l: 'CRUISE', k: 'alt+c', a: 'spaceship_movement/v_ifcs_throttle_swap_mode', i: 'cruise' },
-          { l: 'SPEED LIMITER', k: 'rctrl+f12', a: 'spaceship_movement/v_ifcs_speed_limiter_toggle', i: 'limiter', bind: true },
-          { l: 'SPACEBRAKE', k: 'x', a: 'spaceship_movement/v_space_brake', hold: true },
-          { l: 'ESP', k: 'ralt+8', a: 'spaceship_movement/v_ifcs_toggle_esp', i: 'gimbal', bind: true },
-          { l: 'G-SAFE', k: 'ralt+9', a: 'spaceship_movement/v_ifcs_toggle_gforce_safety', bind: true },
-          { l: 'TRANSFORM', k: 'alt+k', a: 'spaceship_movement/v_transform_cycle' },
-          { l: 'ACCEL. RESET', k: 'ralt+c', a: 'spaceship_movement/v_ifcs_reset_gmeter_max' },
-        ],
-      },
-      {
-        title: 'QUANTUM', code: 'QT', cols: 1,
-        items: [
-          { l: 'ENGAGE QUANTUM', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', mouse: 'mouse1', hold: 'SPOOL', api: true, tone: 'warn' },
-        ],
-        readout: 'quantum',
-        note: 'note.quantum',
-      },
-      {
-        title: 'LANDING / DOCKING', code: 'LND', cols: 2,
-        items: [
-          { l: 'LANDING GEAR', k: 'n', a: 'spaceship_movement/v_toggle_landing_system', i: 'gear', hold: 'AUTOLAND', span: 2 },
-          { l: 'REQUEST LANDING', k: 'alt+n', a: 'spaceship_movement/v_atc_request', i: 'land-req' },
-          { l: 'VTOL', k: 'k', a: 'spaceship_movement/v_vtol_toggle', i: 'vtol' },
-          { l: 'DOCKING / CARGO', k: 'ralt+n', a: 'spaceship_docking/v_toggle_docking_request', hint: 'hint.docking' },
-          { l: 'DOCKING CAM', k: '0', a: 'spaceship_docking/v_dock_toggle_view', hold: true },
-          { l: 'HAIL TARGET', k: '9', a: 'spaceship_target_hailing/v_target_hail', span: 2 },
-        ],
-      },
+      FLIGHT_MODES,
+      QUANTUM,
+      DOCKING,
       POWER,
       {
         title: 'DOORS', code: 'DR', cols: 2,
@@ -168,35 +208,19 @@ window.MFD_LAYOUT = [
     ],
   },
   {
+    id: 'quantum', label: 'QUANTUM',
+    screens: [STATUS, QUANTUM, FLIGHT_MODES, HUD, POWER, OPERATOR],
+  },
+  {
+    id: 'scanning', label: 'SCANNING',
+    screens: [STATUS, SCANNER, TARGETING, PINS, POWER, HUD, OPERATOR],
+  },
+  {
     id: 'combat', label: 'COMBAT',
     screens: [
       STATUS,
-      {
-        title: 'TARGETING', code: 'TGT', cols: 3,
-        items: [
-          { l: 'CYCLE IN VIEW', k: 't', a: 'spaceship_targeting_advanced/v_target_cycle_in_view_fwd', hold: 'AUTO TGT', span: 2 },
-          { l: 'UNLOCK', k: 'alt+t', a: 'spaceship_targeting/v_target_unlock' },
-          { l: 'ATTACKERS', k: '4', a: 'spaceship_targeting_advanced/v_target_cycle_attacker_fwd' },
-          { l: 'HOSTILES', k: '5', a: 'spaceship_targeting_advanced/v_target_cycle_hostile_fwd' },
-          { l: 'FRIENDLIES', k: '6', a: 'spaceship_targeting_advanced/v_target_cycle_friendly_fwd' },
-          { l: 'ALL', k: '7', a: 'spaceship_targeting_advanced/v_target_cycle_all_fwd' },
-          { l: 'SUB-TARGET', k: 'r', a: 'spaceship_targeting_advanced/v_target_cycle_subitem_fwd', i: 'sub-next' },
-          { l: 'SUB RESET', k: 'alt+r', a: 'spaceship_targeting_advanced/v_target_cycle_subitem_reset', i: 'sub-reset' },
-          { l: 'LOOK AHEAD', k: 'alt+l', a: 'spaceship_targeting/v_look_ahead_enable', span: 3 },
-        ],
-      },
-      {
-        title: 'PINS', code: 'PIN', cols: 3,
-        items: [
-          { l: 'LOCK 1', k: '1', a: 'spaceship_targeting/v_target_toggle_lock_index_1' },
-          { l: 'LOCK 2', k: '2', a: 'spaceship_targeting/v_target_toggle_lock_index_2' },
-          { l: 'LOCK 3', k: '3', a: 'spaceship_targeting/v_target_toggle_lock_index_3' },
-          { l: 'PIN 1', k: 'alt+1', a: 'spaceship_targeting/v_target_toggle_pin_index_1' },
-          { l: 'PIN 2', k: 'alt+2', a: 'spaceship_targeting/v_target_toggle_pin_index_2' },
-          { l: 'PIN 3', k: 'alt+3', a: 'spaceship_targeting/v_target_toggle_pin_index_3' },
-          { l: 'CLEAR PINS', k: '0', a: 'spaceship_targeting/v_target_remove_all_pins', span: 3 },
-        ],
-      },
+      TARGETING,
+      PINS,
       {
         title: 'SHIELDS', code: 'SHD', cols: 3,
         items: [
@@ -324,6 +348,10 @@ window.MFD_LAYOUT = [
       LANDING,
       STATUS,
     ],
+  },
+  {
+    id: 'refuel', label: 'REFUEL',
+    screens: [REFUELING, DOCKING, TARGETING, POWER, STATUS],
   },
   {
     id: 'fps', label: 'ON FOOT',

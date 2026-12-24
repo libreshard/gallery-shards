@@ -47,8 +47,9 @@ window.createCockpit = function createCockpit(deps) {
   let avail = ALL;
 
   // ------------------------------------------------------------- situation
-  // The tabs that make sense now. A ship's mining or salvage tab appears once that ship has used
-  // that operator mode, and is remembered by the ship's name.
+  const LEARNED = ['mining', 'salvage', 'refuel']; // operator modes only some ships have
+  // The tabs that make sense now. A ship's mining, salvage or refuel tab appears once that ship has
+  // used that operator mode, and is remembered by the ship's name.
   function available(st) {
     if (!st || st['game.state'] !== 'in-game') return ALL;
     const loco = st['player.locomotion'];
@@ -60,11 +61,11 @@ window.createCockpit = function createCockpit(deps) {
     const ship = st['ship.name'] || '?';
     const seen = learned[ship] || [];
     const mode = st['player.mode'];
-    if ((mode === 'mining' || mode === 'salvage') && !seen.includes(mode)) {
+    if (LEARNED.includes(mode) && !seen.includes(mode)) {
       learned[ship] = [...seen, mode];
       deps.save();
     }
-    const ids = ['flight', 'combat', ...(learned[ship] || []), 'social'];
+    const ids = ['flight', 'quantum', 'scanning', 'combat', ...(learned[ship] || []), 'social'];
     return ALL.filter((id) => ids.includes(id)); // in the usual order
   }
 

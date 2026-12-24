@@ -120,7 +120,7 @@ window.MFD_PANELS = {
       items: [
         b('OPERATOR MODE::FLIGHT'), b('OPERATOR MODE::GUNS'), b('OPERATOR MODE::MISSILES'),
         b('OPERATOR MODE::SCAN'), b('OPERATOR MODE::QUANTUM'), b('OPERATOR MODE::MINING'),
-        b('OPERATOR MODE::SALVAGE'), b('OPERATOR MODE::NEXT MODE', 2, 1, 'pill'),
+        b('OPERATOR MODE::SALVAGE'), b('OPERATOR MODE::REFUEL'), b('OPERATOR MODE::NEXT MODE', 1, 1, 'pill', { l: 'NEXT' }),
       ],
     },
     hud: {
@@ -129,6 +129,32 @@ window.MFD_PANELS = {
         b('HUD / COMMS::MOBIGLAS'), b('HUD / COMMS::STARMAP'), b('HUD / COMMS::CAMERA'),
         b('HUD / COMMS::COMMS'), b('HUD / COMMS::CHAT'), b('HUD / COMMS::LOOK BEHIND'),
         b('HUD / COMMS::MFD PAGE ◀', 1, 1, 'left'), b('HUD / COMMS::MFD PAGE ▶', 1, 1, 'right'), b('HUD / COMMS::FREELOOK'),
+      ],
+    },
+
+    /* ----------------------------------------------------------- QUANTUM */
+    'qt-nav': {
+      code: 'QT', title: 'QUANTUM TRAVEL', mode: 'quantum', inst: 'nav', cols: 4, split: 0.26,
+      items: [b('QUANTUM::ENGAGE QUANTUM', 2, 1, 'hex'), b('FLIGHT MODES::NAV', 1, 1, 'pill'), b('HUD / COMMS::STARMAP')],
+    },
+
+    /* ---------------------------------------------------------- SCANNING */
+    'scan-main': {
+      code: 'SCN', title: 'SCANNING', mode: 'scanning', cols: 3,
+      items: [
+        b('SCANNER::SCAN MODE', 2, 1, 'pill'), b('SCANNER::PING'),
+        b('SCANNER::SCAN', 2, 2, 'orb'), b('SCANNER::ANGLE +', 1, 1, 'up'), b('SCANNER::ANGLE −', 1, 1, 'down'),
+      ],
+    },
+
+    /* ------------------------------------------------------------ REFUEL */
+    refuel: {
+      code: 'REF', title: 'REFUELING', mode: 'refuel', cols: 3,
+      items: [
+        b('REFUELING::REFUEL MODE', 3, 1, 'hex'),
+        b('LANDING / DOCKING::DOCKING / CARGO', 2, 1, 'bevel', { l: 'DOCKING' }), b('LANDING / DOCKING::HAIL TARGET', 1, 1, 'bevel', { l: 'HAIL' }),
+        b('LANDING / DOCKING::DOCKING CAM', 2, 1, 'pill'), b('TARGETING::FRIENDLIES', 1, 1, 'bevel', { l: 'FRIENDLY' }),
+        b('TARGETING::CYCLE IN VIEW', 2, 1, 'bevel', { l: 'IN VIEW' }), b('TARGETING::UNLOCK'),
       ],
     },
 
@@ -328,6 +354,16 @@ window.MFD_PANELS = {
       keys: ['systems', 'modes', 'quantum', 'power', 'shields', 'scanner', 'doors', 'ops', 'hud'],
       tlm: ['systems', 'pilot', 'shield-status', 'nav', 'power', 'warn', 'modes', 'quantum', 'status', 'scanner', 'doors', 'ops', 'hud'],
     },
+    quantum: {
+      short: 'QT', icon: 'quantum',
+      keys: ['quantum', 'modes', 'hud', 'power', 'ops'],
+      tlm: ['qt-nav', 'pilot', 'status', 'quantum', 'modes', 'hud', 'power', 'ops'],
+    },
+    scanning: {
+      short: 'SCN', icon: 'scan',
+      keys: ['scan-main', 'targeting', 'pins', 'power', 'hud', 'ops'],
+      tlm: ['scan-main', 'pilot', 'targeting', 'shield-status', 'status', 'pins', 'power', 'warn', 'hud', 'ops'],
+    },
     combat: {
       short: 'CBT', icon: 'guns',
       keys: ['targeting', 'shields', 'power', 'countermeasures', 'weapons', 'missiles', 'pins', 'scanner'],
@@ -342,6 +378,11 @@ window.MFD_PANELS = {
       short: 'SLV', icon: 'salvage',
       keys: ['salvage', 'fire', 'focus', 'scanner', 'power', 'landing'],
       tlm: ['salvage', 'fire', 'status', 'focus', 'scanner', 'power', 'landing', 'warn'],
+    },
+    refuel: {
+      short: 'REF', icon: 'fuel',
+      keys: ['refuel', 'targeting', 'power', 'landing'],
+      tlm: ['refuel', 'status', 'pilot', 'targeting', 'power', 'landing', 'warn'],
     },
     fps: {
       short: 'FOOT', icon: 'exit',

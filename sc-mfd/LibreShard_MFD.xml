@@ -58,6 +58,9 @@
   <action name="v_set_salvage_mode">
    <rebind input="kb1_rctrl+f7"/>
   </action>
+  <action name="v_set_refuel_mode">
+   <rebind input="kb1_rctrl+f8"/>
+  </action>
  </actionmap>
  <actionmap name="spaceship_scanning">
   <action name="v_scanning_trigger_scan">
