@@ -2,7 +2,7 @@
   "id": "sc-mfd",
   "name": "SC MFD",
   "author": "LibreShard",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "minAppVersion": "0.8.0",
   "license": "Apache-2.0",
   "url": "https://github.com/libreshard/gallery-shards/tree/main/sc-mfd",
@@ -113,7 +113,6 @@
       "alt+g",
       "alt+b",
       "ralt+m",
-      "m",
       "ralt+x",
       "ralt+u",
       "ralt+j",
@@ -143,6 +142,7 @@
       "rctrl+slash",
       "ctrl",
       "alt+x",
+      "m",
       "lbracket",
       "rbracket",
       "numpad1",
@@ -440,6 +440,25 @@
       "default": {
         "connector": "star-citizen",
         "action": "flight.gmeter-reset"
+      }
+    },
+    {
+      "id": "game.quantum.engage",
+      "group": {
+        "en": "Game Telemetry",
+        "es": "Telemetría del juego",
+        "fr": "Télémétrie du jeu",
+        "pt": "Telemetria do jogo"
+      },
+      "label": {
+        "en": "Engage quantum drive",
+        "es": "Activar el motor cuántico",
+        "fr": "Engager le moteur quantique",
+        "pt": "Acionar o motor quântico"
+      },
+      "default": {
+        "connector": "star-citizen",
+        "action": "quantum.engage"
       }
     },
     {

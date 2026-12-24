@@ -72,6 +72,13 @@ function applyApi(btn) {
   const on = ready && (!btn.classList.contains('guard') || btn.classList.contains('armed'));
   if (on) btn.dataset.action = id;
   else delete btn.dataset.action;
+  // A hold button with api: true (layout.js) is a tap of the action while it runs, and holds its key
+  // otherwise: the viewer gives data-action the tap, but a data-hold would still hold the key
+  if (btn.dataset.holdKey) {
+    if (on) btn.removeAttribute('data-hold');
+    else btn.setAttribute('data-hold', btn.dataset.holdKey);
+    btn.classList.toggle('is-hold', !on);
+  }
   btn.classList.toggle('via-api', ready);
 }
 
@@ -87,6 +94,7 @@ function makeButton(b) {
   const txt = el('span', 'txt');
   txt.append(el('span', 'lbl', b.l));
   if (b.guard) txt.append(el('span', 'sub', t('tapToArm')));
+  else if (b.hint) txt.append(el('span', 'sub', t(b.hint)));
   btn.append(txt);
 
   const meta = el('span', 'meta');
@@ -95,7 +103,8 @@ function makeButton(b) {
   const game = b.a.split('/')[1];
   btn.dataset.game = game;
   if (TLM.count[game]) meta.append(el('span', 'val'));
-  if (!b.hold && TLM.actions[game]) btn.dataset.api = TLM.prefix + TLM.actions[game][0];
+  if ((!b.hold || b.api) && TLM.actions[game]) btn.dataset.api = TLM.prefix + TLM.actions[game][0];
+  if (b.hold && btn.dataset.api) btn.dataset.holdKey = b.k;
   meta.append(el('span', 'kb', keyLabel(b.k)));
   if (btn.dataset.api) meta.append(el('span', 'kb-api', 'TLM'));
   btn.append(meta);
@@ -268,7 +277,8 @@ function renderStatus(root = document) {
   });
   root.querySelectorAll('[data-v]').forEach((e) => {
     const k = e.dataset.v;
-    const v = s[k];
+    // The radar altitude far from any surface (space, quantum travel) means nothing: a dash
+    const v = k === 'flight.radar-altitude' && s[k] > TLM.aglMax ? null : s[k];
     if (v === null || v === undefined || v === '') e.textContent = e.dataset.empty ?? '—';
     else e.textContent = typeof v === 'number' && oneDecimal.has(k) ? v.toFixed(1) : fmt(v, typeof v === 'number' ? e.dataset.unit || '' : '');
   });

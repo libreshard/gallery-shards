@@ -6,6 +6,31 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.0.2] - 2026-12-23
+
+For LibreShard 0.8.0, like 5.0.1. **Load the control profile again** (see the README): SC 5.0 moved
+the door actions, so the old profile's door bindings no longer work.
+
+### Fixed
+
+Found with the game (5.0.205) and the Star Citizen connector 1.1.0:
+
+- **Engage quantum** opened the mobiGlas when the game had dropped its binding (the game then reads
+  Right Ctrl + F11 as F11). With Game Telemetry it now runs through the connector, as a tap; without
+  it, it still holds its key.
+- The door buttons (open, close, lock, unlock) and port lock: SC 5.0 moved those actions to the
+  seat's controls, so the profile's bindings for them were dropped. The profile binds them there now.
+- **Mining mode** and **Salvage mode** pressed M, which in SC 5.0 cycles the industrial and refuel
+  modes instead. They now set the mode, like the Operator mode buttons, with Game Telemetry or the
+  profile's keys.
+- The pilot panel's altitude: far from any surface (in space, in quantum travel) the game's radar
+  altitude is huge. Above 10 km the panel now shows the altitude, in km once it's 100 km or more,
+  and the ship status leaves the radar altitude out.
+
+### Added
+
+- Docking: the button says that docking with a ship (refueling, snubs) needs it targeted first.
+
 ## [5.0.1] - 2026-12-23
 
 For LibreShard 0.8.0, like 5.0.0. The control profile and the keys are the same.
@@ -184,7 +209,8 @@ First public release, for LibreShard 0.1.0.
 - All material from the game's official fan kit (maker logos, the wallpaper) and the third-party icon
   pack: they can't be redistributed. The background is now drawn with CSS.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.1...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.2...HEAD
+[5.0.2]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.1...sc-mfd-v5.0.2
 [5.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.0...sc-mfd-v5.0.1
 [5.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.1...sc-mfd-v5.0.0
 [4.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.0...sc-mfd-v4.0.1

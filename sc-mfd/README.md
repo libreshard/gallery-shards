@@ -66,7 +66,8 @@ shard presses free combos for them (with **Right Ctrl** or **Right Alt**), and t
 2. In the game: **Options → Keybindings → Control Profiles → LibreShard MFD**.
 
 The profile only adds those bindings; every other action keeps its default key. The shard's settings
-(the gear in its top bar) repeat these steps.
+(the gear in its top bar) repeat these steps. After a game update or a new version of the shard,
+load the profile again: an update can reset bindings, and SC 5.0 moved some actions.
 
 ## Cockpit mode
 
@@ -128,8 +129,8 @@ Since 5.0 the game can share your ship's state with tools on your PC (Game Telem
   telemetry. Without the connector, or while the game is closed, every button uses its key again.
 - **The tab follows the game:** it switches to Flight, Combat, Mining, Salvage, Vehicle or On foot when
   you sit down, stand up or change operator mode. A tab you pick by hand stays until that changes.
-  The game doesn't send some vehicles, such as the Ursa: after 10 seconds seated without one, the
-  MFD switches to Vehicle.
+  The game doesn't send some ground vehicles, such as the Ursa: after 10 seconds seated without
+  one, the MFD switches to Vehicle.
 
 To set it up, install the connector and follow
 [its steps](https://github.com/libreshard/sc-connector#set-it-up). When you install or update the

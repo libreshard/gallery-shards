@@ -9,6 +9,7 @@
 window.MFD_INSTRUMENTS = (function () {
   const SVG = 'http://www.w3.org/2000/svg';
   const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const aglMax = (window.MFD_TELEMETRY && window.MFD_TELEMETRY.aglMax) || 10000;
 
   function h(tag, cls, text) {
     const e = document.createElement(tag);
@@ -127,7 +128,7 @@ window.MFD_INSTRUMENTS = (function () {
       e.append(track);
     }
     const base = e.className;
-    return { el: e, set(value, frac, tone) {
+    return { el: e, label(text, unit) { setText(l, text); setText(u, unit); }, set(value, frac, tone) {
       setText(v, value);
       u.hidden = !/\d/.test(value); // the unit only next to a number
       if (fill) fill.style.width = num(frac) ? `${Math.max(0, Math.min(1, frac)) * 100}%` : '0%';
@@ -266,8 +267,10 @@ window.MFD_INSTRUMENTS = (function () {
       const nav = st && st['ship.mode'] === 'nav';
       gauge.set(st && st['flight.speed'], nav ? 1500 : 300, st && st['ship.mode'] ? st['ship.mode'].toUpperCase() : '');
       const agl = st && st['flight.radar-altitude'], a = st && st['flight.altitude'];
-      if (num(agl)) { alt.el.firstChild.textContent = 'AGL'; alt.set(fmt(agl), null, agl < 60 ? 'warn' : ''); }
-      else { alt.el.firstChild.textContent = 'ALT'; alt.set(num(a) ? fmt(a) : st && st['ship.present'] ? 'SPACE' : '—'); }
+      // Near the ground the height above it; higher up the altitude, in km once it's long
+      if (num(agl) && agl <= aglMax) { alt.label('AGL', 'M'); alt.set(fmt(agl), null, agl < 60 ? 'warn' : ''); }
+      else if (num(a) && a >= 100000) { alt.label('ALT', 'KM'); alt.set(fmt(a / 1000)); }
+      else { alt.label('ALT', 'M'); alt.set(num(a) ? fmt(a) : st && st['ship.present'] ? 'SPACE' : '—'); }
       const v = st && st['flight.vertical-speed'];
       vs.set(fmt(v, 1), null, num(v) && num(agl) && v < -10 && agl < 200 ? 'warn' : '');
       const gv = st && st['flight.g'];

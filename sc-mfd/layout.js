@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The MFD's commands per game mode (SC 4.10.2), and where the ship's status goes.
+// The MFD's commands per game mode (SC 5.0), and where the ship's status goes.
 //
 // Each button says which game action it runs (a: 'actionmap/action', names from defaultProfile.xml):
 //  - If the action has a default key, k is that key.
@@ -17,6 +17,8 @@
 //                guard?: true          → tap once to arm it first (dangerous actions),
 //                bind?: true           → no default key: the LibreShard MFD profile binds it,
 //                mouse?: 'mouse1'      → default mouse input the profile keeps when it adds the key,
+//                api?: true            → a hold button that, with the connector, is a tap of its action,
+//                hint?: a key in strings.js → a short line under the label,
 //                tone?: 'warn' | 'danger', span?: columns }
 // null leaves an empty cell. Labels stay in English, like the game's own controls.
 
@@ -105,7 +107,7 @@ window.MFD_LAYOUT = [
           { l: 'FLIGHT READY', k: 'ralt+r', a: 'spaceship_general/v_flightready', i: 'ready', span: 2 },
           { l: 'LIGHTS', k: 'l', a: 'lights_controller/v_lights', i: 'lights' },
           { l: 'NIGHT VISION', k: 'ralt+l', a: 'seat_general/v_light_amplification_toggle' },
-          { l: 'PORT LOCK', k: 'ralt+k', a: 'spaceship_general/v_toggle_all_portlocks', i: 'port-lock' },
+          { l: 'PORT LOCK', k: 'ralt+k', a: 'seat_general/v_toggle_all_portlocks', i: 'port-lock' },
           { l: 'EXIT SEAT', k: 'y', a: 'default/pl_exit', i: 'exit', hold: true },
           { l: 'EJECT', k: 'ralt+y', a: 'seat_general/v_eject', guard: true, tone: 'warn' },
           { l: 'EMERGENCY EXIT', k: 'shift+u', a: 'seat_general/v_emergency_exit', guard: true, tone: 'warn' },
@@ -131,7 +133,7 @@ window.MFD_LAYOUT = [
       {
         title: 'QUANTUM', code: 'QT', cols: 1,
         items: [
-          { l: 'ENGAGE QUANTUM', k: 'rctrl+f11', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', bind: true, mouse: 'mouse1', hold: 'SPOOL', tone: 'warn' },
+          { l: 'ENGAGE QUANTUM', k: 'rctrl+f11', a: 'spaceship_quantum/v_toggle_qdrive_engagement', i: 'quantum', bind: true, mouse: 'mouse1', hold: 'SPOOL', api: true, tone: 'warn' },
         ],
         readout: 'quantum',
         note: 'note.quantum',
@@ -142,7 +144,7 @@ window.MFD_LAYOUT = [
           { l: 'LANDING GEAR', k: 'n', a: 'spaceship_movement/v_toggle_landing_system', i: 'gear', hold: 'AUTOLAND', span: 2 },
           { l: 'REQUEST LANDING', k: 'alt+n', a: 'spaceship_movement/v_atc_request', i: 'land-req' },
           { l: 'VTOL', k: 'k', a: 'spaceship_movement/v_vtol_toggle', i: 'vtol' },
-          { l: 'DOCKING / CARGO', k: 'ralt+n', a: 'spaceship_docking/v_toggle_docking_request' },
+          { l: 'DOCKING / CARGO', k: 'ralt+n', a: 'spaceship_docking/v_toggle_docking_request', hint: 'hint.docking' },
           { l: 'DOCKING CAM', k: '0', a: 'spaceship_docking/v_dock_toggle_view', hold: true },
           { l: 'HAIL TARGET', k: '9', a: 'spaceship_target_hailing/v_target_hail', span: 2 },
         ],
@@ -151,10 +153,10 @@ window.MFD_LAYOUT = [
       {
         title: 'DOORS', code: 'DR', cols: 2,
         items: [
-          { l: 'OPEN', k: 'rctrl+insert', a: 'spaceship_general/v_open_all_doors', i: 'door-open', bind: true },
-          { l: 'CLOSE', k: 'rctrl+delete', a: 'spaceship_general/v_close_all_doors', i: 'door-close', bind: true },
-          { l: 'UNLOCK', k: 'rctrl+home', a: 'spaceship_general/v_unlock_all_doors', i: 'door-unlock', bind: true },
-          { l: 'LOCK', k: 'rctrl+end', a: 'spaceship_general/v_lock_all_doors', i: 'door-lock', bind: true },
+          { l: 'OPEN', k: 'rctrl+insert', a: 'seat_general/v_open_all_doors', i: 'door-open', bind: true },
+          { l: 'CLOSE', k: 'rctrl+delete', a: 'seat_general/v_close_all_doors', i: 'door-close', bind: true },
+          { l: 'UNLOCK', k: 'rctrl+home', a: 'seat_general/v_unlock_all_doors', i: 'door-unlock', bind: true },
+          { l: 'LOCK', k: 'rctrl+end', a: 'seat_general/v_lock_all_doors', i: 'door-lock', bind: true },
         ],
       },
       SCANNER,
@@ -248,7 +250,7 @@ window.MFD_LAYOUT = [
       {
         title: 'MINING OPERATOR', code: 'MIN', cols: 2,
         items: [
-          { l: 'MINING MODE', k: 'm', a: 'seat_general/v_toggle_mining_mode', i: 'module', span: 2 },
+          { l: 'MINING MODE', k: 'rctrl+f6', a: 'seat_general/v_set_mining_mode', i: 'module', bind: true, span: 2 },
           { l: 'FIRE LASER', k: 'ralt+x', a: 'spaceship_mining/v_toggle_mining_laser_fire', bind: true, mouse: 'mouse1', tone: 'warn', span: 2 },
           { l: 'POWER +', k: 'ralt+u', a: 'spaceship_mining/v_increase_mining_throttle', bind: true, mouse: 'maxis_z' },
           { l: 'POWER −', k: 'ralt+j', a: 'spaceship_mining/v_decrease_mining_throttle', bind: true },
@@ -278,7 +280,7 @@ window.MFD_LAYOUT = [
       {
         title: 'SALVAGE OPERATOR', code: 'SLV', cols: 2,
         items: [
-          { l: 'SALVAGE MODE', k: 'm', a: 'seat_general/v_toggle_salvage_mode', i: 'salvage', span: 2 },
+          { l: 'SALVAGE MODE', k: 'rctrl+f7', a: 'seat_general/v_set_salvage_mode', i: 'salvage', bind: true, span: 2 },
           { l: 'GIMBAL', k: 'g', a: 'spaceship_salvage/v_salvage_toggle_gimbal_mode', i: 'gimbal' },
           { l: 'GIMBAL RESET', k: 'alt+g', a: 'spaceship_salvage/v_salvage_reset_gimbal' },
           { l: 'SPACING +', k: 'rctrl+pageup', a: 'spaceship_salvage/v_salvage_increase_beam_spacing', bind: true },
@@ -467,8 +469,8 @@ window.MFD_LAYOUT = [
           { l: 'SYSTEMS READY', k: 'ralt+r', a: 'vehicle_general/v_flightready', i: 'ready', span: 2 },
           { l: 'LIGHTS', k: 'l', a: 'lights_controller/v_lights', i: 'lights' },
           { l: 'EXIT', k: 'y', a: 'default/pl_exit', i: 'exit', hold: true },
-          { l: 'DOORS OPEN', k: 'rctrl+insert', a: 'vehicle_general/v_open_all_doors', i: 'door-open', bind: true },
-          { l: 'DOORS CLOSE', k: 'rctrl+delete', a: 'vehicle_general/v_close_all_doors', i: 'door-close', bind: true },
+          { l: 'DOORS OPEN', k: 'rctrl+insert', a: 'seat_general/v_open_all_doors', i: 'door-open', bind: true },
+          { l: 'DOORS CLOSE', k: 'rctrl+delete', a: 'seat_general/v_close_all_doors', i: 'door-close', bind: true },
         ],
       },
       {

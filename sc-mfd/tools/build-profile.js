@@ -24,13 +24,10 @@ const toSC = (combo) => combo.toLowerCase().split('+')
   .map((p) => SC_KEY[p] || (/^numpad\d$/.test(p) ? 'np_' + p.slice(6) : p))
   .join('+');
 
-// Actions the game defines in more than one actionmap: they're bound in all of them
-const ALSO = {
-  v_open_all_doors: ['spaceship_general', 'vehicle_general'],
-  v_close_all_doors: ['spaceship_general', 'vehicle_general'],
-  v_unlock_all_doors: ['spaceship_general', 'vehicle_general'],
-  v_lock_all_doors: ['spaceship_general', 'vehicle_general'],
-};
+// Actions the game defines in more than one actionmap: they're bound in all of them. None since
+// SC 5.0, which moved the door actions from spaceship_general and vehicle_general to seat_general (the
+// game drops a rebind in an actionmap that no longer has the action).
+const ALSO = {};
 
 const buttons = window.MFD_LAYOUT.flatMap((m) => m.screens.flatMap((s) => s.items)).filter(Boolean);
 
@@ -82,7 +79,7 @@ manifest.permissions.keys = [...new Set(buttons.map((b) => b.k.toLowerCase()))];
 // and the connector's state for the lights. A connector default needs LibreShard 0.8.0.
 const T = window.MFD_TELEMETRY;
 const GROUP = { en: 'Game Telemetry', es: 'Telemetría del juego', fr: 'Télémétrie du jeu', pt: 'Telemetria do jogo' };
-const used = new Set(buttons.filter((b) => !b.hold).map((b) => b.a.split('/')[1]).filter((g) => T.actions[g]));
+const used = new Set(buttons.filter((b) => !b.hold || b.api).map((b) => b.a.split('/')[1]).filter((g) => T.actions[g]));
 const unused = Object.keys(T.actions).filter((g) => !used.has(g));
 if (unused.length) throw new Error(`telemetry.js has actions no tap button uses: ${unused.join(', ')}`);
 const games = new Set(buttons.map((b) => b.a.split('/')[1]));
