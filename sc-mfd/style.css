@@ -980,11 +980,17 @@ body.cockpit #cockpit {
   .in-rd-fill { transition: none; }
 }
 
-/* 1024 px tablets: slightly tighter tabs so all 7 fit next to the three buttons on the right */
-@media (max-width: 1120px) {
+/* Up to wide monitors: slightly tighter tabs so all 10 fit next to the buttons on the right (the
+   bar scrolls sideways when they still don't) */
+@media (max-width: 1500px) {
   .tab-btn { padding: 4px 10px 6px; }
   .tab-l { font-size: 0.85rem; letter-spacing: 1px; }
   #theme-name { display: none; }
+}
+/* 1024 px tablets: tighter still */
+@media (max-width: 1120px) {
+  .tab-btn { padding: 4px 6px 6px; }
+  .tab-l { letter-spacing: 0.5px; }
 }
 
 /* ---------- GAME TELEMETRY (telemetry.js) ---------- */

@@ -101,4 +101,4 @@ for (const g of Object.keys(T.actions)) {
 manifest.permissions.connectors = [T.connector];
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
-console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys, ${buttons.filter((b) => b.mouse).length} mouse buttons, ${manifest.actions.length} connector actions`);
+console.log(`LibreShard_MFD.xml: ${owner.size} actions bound · manifest: ${manifest.permissions.keys.length} keys, ${new Set(buttons.filter((b) => b.mouse).map((b) => b.a)).size} mouse actions, ${manifest.actions.length} connector actions`);

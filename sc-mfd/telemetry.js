@@ -53,6 +53,7 @@ window.MFD_TELEMETRY = {
     v_set_quantum_mode: ['mode.quantum', { en: 'Quantum mode', es: 'Modo cuántico', fr: 'Mode quantique', pt: 'Modo quântico' }],
     v_set_mining_mode: ['mode.mining', { en: 'Mining mode', es: 'Modo minería', fr: 'Mode minage', pt: 'Modo mineração' }],
     v_set_salvage_mode: ['mode.salvage', { en: 'Salvage mode', es: 'Modo rescate', fr: 'Mode récupération', pt: 'Modo salvamento' }],
+    v_set_refuel_mode: ['mode.refuel', { en: 'Refuel mode', es: 'Modo repostaje', fr: 'Mode ravitaillement', pt: 'Modo reabastecimento' }],
     v_operator_mode_cycle_forward: ['mode.next', { en: 'Next operator mode', es: 'Siguiente modo de operador', fr: 'Mode opérateur suivant', pt: 'Próximo modo de operador' }],
     mobiglas: ['player.mobiglas', { en: 'mobiGlas', es: 'mobiGlas', fr: 'mobiGlas', pt: 'mobiGlas' }],
     v_starmap: ['player.starmap', { en: 'Star map', es: 'Mapa estelar', fr: 'Carte stellaire', pt: 'Mapa estelar' }],
@@ -110,16 +111,18 @@ window.MFD_TELEMETRY = {
     v_set_quantum_mode: (s) => s['player.mode'] === 'quantum',
     v_set_mining_mode: (s) => s['player.mode'] === 'mining',
     v_set_salvage_mode: (s) => s['player.mode'] === 'salvage',
+    v_set_refuel_mode: (s) => s['player.mode'] === 'refuel',
     v_toggle_scan_mode: (s) => s['player.mode'] === 'scanning',
     v_weapon_gimbals_state_toggle: (s) => s['weapons.gimbals-locked'],
     v_weapon_staggered_fire_toggle: (s) => s['weapons.staggered'],
   },
 
   // The game's action name → when its button is dimmed (it still works): the game takes the action
-  // but ignores it in that state. Flight mode only exists in NAV master mode (tried in 5.0: in SCM the
-  // game answers OK and stays in guns or scan).
+  // but ignores it in that state. Flight and quantum modes only exist in NAV master mode (tried in
+  // 5.0: in SCM the game answers OK and stays in guns, missiles or scan).
   dim: {
     v_set_flight_mode: (s) => s['ship.mode'] === 'scm',
+    v_set_quantum_mode: (s) => s['ship.mode'] === 'scm',
   },
 
   // The game's action name → what its tile shows big in the Cockpit panels: [text, tone], the tone
@@ -217,9 +220,8 @@ window.MFD_TELEMETRY = {
     if (loco !== 'seated' || !s['ship.present']) return null;
     if (['ground', 'gravlev', 'boat'].includes(s['ship.type'])) return 'vehicle';
     const mode = s['player.mode'];
-    if (mode === 'mining') return 'mining';
-    if (mode === 'salvage') return 'salvage';
     if (mode === 'combat' || mode === 'missile' || mode === 'turret') return 'combat';
-    return 'flight';
+    const tab = { quantum: 'quantum', scanning: 'scanning', mining: 'mining', salvage: 'salvage', refuel: 'refuel' }[mode];
+    return tab || 'flight';
   },
 };

@@ -6,6 +6,26 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-24
+
+For LibreShard 0.8.0, like 5.0.2. **Load the control profile again** (see the README): it binds the
+new Refuel mode button to Right Ctrl + F8.
+
+### Added
+
+- Three tabs for the game's operator modes: **Quantum** (the quantum travel instrument with Engage
+  quantum, NAV mode and the star map), **Scanning** (the scanner, targeting and pins) and
+  **Refuel** (refuel mode, docking and targeting). With Game Telemetry the tab follows the operator
+  mode into them, and Refuel appears in the side bar once the ship has used that mode, like Mining
+  and Salvage.
+- A **Refuel** button among the operator modes.
+
+### Changed
+
+- The Quantum mode button dims in SCM, like Flight: the game only has those modes in NAV.
+- Full view: the tabs are a little tighter so all ten fit on screens 1024 px wide or more, and the
+  active one stays in sight when they don't.
+
 ## [5.0.2] - 2026-12-23
 
 For LibreShard 0.8.0, like 5.0.1. **Load the control profile again** (see the README): SC 5.0 moved
@@ -216,7 +236,8 @@ First public release, for LibreShard 0.1.0.
 - All material from the game's official fan kit (maker logos, the wallpaper) and the third-party icon
   pack: they can't be redistributed. The background is now drawn with CSS.
 
-[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.2...HEAD
+[Unreleased]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.1.0...HEAD
+[5.1.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.2...sc-mfd-v5.1.0
 [5.0.2]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.1...sc-mfd-v5.0.2
 [5.0.1]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v5.0.0...sc-mfd-v5.0.1
 [5.0.0]: https://github.com/libreshard/gallery-shards/compare/sc-mfd-v4.0.1...sc-mfd-v5.0.0

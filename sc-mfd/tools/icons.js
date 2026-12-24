@@ -53,6 +53,8 @@ module.exports = {
   'port-lock': '<rect x="6" y="11" width="12" height="9" rx="1"/><path d="M9 11V8a3 3 0 0 1 6 0v3M3 6V3h3M21 6V3h-3M3 18v3h3M21 18v3h-3"/>',
   flight: '<path d="M12 3l7 17-7-4-7 4z"/>',
   quantum: '<path d="M3 7l5 5-5 5M9 7l5 5-5 5M15 7l5 5-5 5"/>',
+  // a drop of fuel
+  fuel: '<path d="M12 3c3.2 4.2 6 7.6 6 11.2a6 6 0 0 1-12 0C6 10.6 8.8 7.2 12 3z"/><path d="M9.4 14.6a2.6 2.6 0 0 0 2.6 2.6"/>',
   scan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.4-6.4"/>',
   ping: '<circle cx="12" cy="12" r="1.5"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
   'sub-next': G.corners + '<path d="M8.5 12h7M13 9.5l2.5 2.5-2.5 2.5"/>',

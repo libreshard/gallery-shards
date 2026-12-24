@@ -2,10 +2,10 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
-Una pantalla multifunción (MFD), al estilo de una cabina, para el juego espacial SC (4.x) en tu tablet:
-un shard de [LibreShard](https://github.com/libreshard/libreshard) con más de 170 acciones del juego
-en siete pestañas (vuelo, combate, minería, salvamento, a pie, social y vehículos), con el estilo de
-las pantallas de la cabina.
+Una pantalla multifunción (MFD), al estilo de una cabina, para el juego espacial SC (5.0) en tu tablet:
+un shard de [LibreShard](https://github.com/libreshard/libreshard) con más de 200 acciones del juego
+en diez pestañas (vuelo, cuántico, escaneo, combate, minería, salvamento, repostaje, a pie, social y
+vehículos), con el estilo de las pantallas de la cabina.
 
 > Proyecto de fans no oficial, sin afiliación ni respaldo del grupo de empresas Cloud Imperium.
 > No contiene material gráfico del juego: ver [NOTICE](NOTICE).
@@ -43,7 +43,7 @@ las pantallas de la cabina.
 
 - [LibreShard](https://github.com/libreshard/libreshard) 0.1.0 o posterior (0.5.0 o posterior para
   instalarlo desde la galería), en Windows.
-- El juego (4.x) con la **asignación de teclas por defecto**. Los botones pulsan las teclas por
+- El juego (5.0) con la **asignación de teclas por defecto**. Los botones pulsan las teclas por
   defecto del juego; si cambiaste las tuyas, edita `layout.js` (ver [Personalizar](#personalizar)).
 - Para Game Telemetry, que es opcional: el juego 5.0 o posterior, LibreShard 0.8.1 o posterior y el
   [conector de Star Citizen](https://github.com/libreshard/sc-connector). Los paneles de constantes
@@ -56,7 +56,7 @@ las pantallas de la cabina.
    `sc-mfd-<versión>.libreshard` desde los
    [releases](https://github.com/libreshard/gallery-shards/releases?q=sc-mfd) de este repositorio y
    haz doble clic en él, o arrástralo a la ventana de LibreShard en tu PC.
-2. LibreShard muestra una revisión con todas las teclas que el shard puede pulsar (168), y el ratón,
+2. LibreShard muestra una revisión con todas las teclas que el shard puede pulsar (169), y el ratón,
    que usan cinco botones. Revísala e instala.
 
 ### Asignar las acciones que no tienen tecla por defecto
@@ -134,14 +134,15 @@ LibreShard, el MFD lo usa:
 - **Colores de tu nave:** en una nave, el tema pasa al de su fabricante. A pie, o en una nave cuyo
   fabricante no tiene tema aquí, muestra el tema que elegiste. Si eliges un fabricante a mano en una
   nave, se queda hasta que dejes esa nave.
-- **Botones sin asignar teclas:** 57 botones (luces, puertas, tren, energía, modos, cabezales de
+- **Botones sin asignar teclas:** más de 60 botones (luces, puertas, tren, energía, modos, cabezales de
   minería y salvamento…) van al juego por el conector y muestran **TLM** en lugar de una tecla. Los
   que se mantienen, disparar, fijar objetivos y los misiles conservan sus teclas: el juego no los
   ofrece a la telemetría. Sin el conector, o con el juego cerrado, todos los botones vuelven a usar
   su tecla.
-- **La pestaña sigue al juego:** cambia a Flight, Combat, Mining, Salvage, Vehicle u On foot cuando
-  te sientas, te levantas o cambias de modo de operador. Una pestaña elegida a mano se queda hasta
-  que eso cambie. El juego no manda algunos vehículos terrestres, como el Ursa: tras 10 segundos
+- **La pestaña sigue al juego:** cambia a la pestaña de tu modo de operador (Flight, Quantum,
+  Scanning, Combat, Mining, Salvage o Refuel), a Vehicle o a On foot cuando te sientas, te levantas
+  o cambias de modo de operador. Una pestaña elegida a mano se queda hasta que eso cambie. Mining,
+  Salvage y Refuel aparecen en la barra lateral cuando la nave ya ha usado ese modo. El juego no manda algunos vehículos terrestres, como el Ursa: tras 10 segundos
   sentado sin vehículo, el MFD pasa a Vehicle.
 
 Para configurarlo, instala el conector y sigue

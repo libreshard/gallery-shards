@@ -425,6 +425,8 @@ function markPage(id) {
     const on = tb.dataset.target === id;
     tb.classList.toggle('active', on);
     tb.setAttribute('aria-selected', String(on));
+    // The bar scrolls sideways when the tabs don't fit: keep the active one in sight
+    if (on) tb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   pages.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + id));
   scrollToTop();

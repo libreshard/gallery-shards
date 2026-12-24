@@ -2,10 +2,10 @@
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
-A cockpit-style multi-function display for the space game SC (4.x) on your tablet: a
-[LibreShard](https://github.com/libreshard/libreshard) shard with 170+ game actions across seven tabs
-(flight, combat, mining, salvage, on foot, social and vehicles), styled after the game's cockpit
-screens.
+A cockpit-style multi-function display for the space game SC (5.0) on your tablet: a
+[LibreShard](https://github.com/libreshard/libreshard) shard with 200+ game actions across ten tabs
+(flight, quantum, scanning, combat, mining, salvage, refuel, on foot, social and vehicles), styled
+after the game's cockpit screens.
 
 > Unofficial fan project, not affiliated with or endorsed by the Cloud Imperium group of companies.
 > It contains no game artwork: see [NOTICE](NOTICE).
@@ -41,7 +41,7 @@ screens.
 
 - [LibreShard](https://github.com/libreshard/libreshard) 0.1.0 or newer (0.5.0 or newer to install it
   from the gallery), on Windows.
-- The game (4.x) with its **default keybindings**. The buttons press the game's default keys; if
+- The game (5.0) with its **default keybindings**. The buttons press the game's default keys; if
   you changed yours, edit `layout.js` (see [Customizing](#customizing)).
 - For Game Telemetry, which is optional: the game 5.0 or newer, LibreShard 0.8.1 or newer and the
   [Star Citizen connector](https://github.com/libreshard/sc-connector). The vitals, contract and
@@ -53,7 +53,7 @@ screens.
    `sc-mfd-<version>.libreshard` from this repository's
    [releases](https://github.com/libreshard/gallery-shards/releases?q=sc-mfd) and double-click it,
    or drag it onto the LibreShard window on your PC.
-2. LibreShard shows a review with every key the shard may press (168), and the mouse, which five
+2. LibreShard shows a review with every key the shard may press (169), and the mouse, which five
    buttons use. Check it and install.
 
 ### Bind the actions that have no default key
@@ -127,12 +127,14 @@ Since 5.0 the game can share your ship's state with tools on your PC (Game Telem
 - **Colors of your ship:** in a ship, the theme changes to its maker's. On foot, or in a ship whose
   maker has no theme here, it shows the theme you chose. Picking a maker by hand in a ship keeps it
   until you leave that ship.
-- **Buttons without key bindings:** 57 buttons (lights, doors, gear, power, modes, mining and
+- **Buttons without key bindings:** over 60 buttons (lights, doors, gear, power, modes, mining and
   salvage heads…) go to the game through the connector and show **TLM** instead of a key. Held
   buttons, firing, targeting and missiles keep their keys: the game doesn't offer them to
   telemetry. Without the connector, or while the game is closed, every button uses its key again.
-- **The tab follows the game:** it switches to Flight, Combat, Mining, Salvage, Vehicle or On foot when
-  you sit down, stand up or change operator mode. A tab you pick by hand stays until that changes.
+- **The tab follows the game:** it switches to the tab of your operator mode (Flight, Quantum,
+  Scanning, Combat, Mining, Salvage or Refuel), to Vehicle or to On foot when you sit down, stand
+  up or change operator mode. A tab you pick by hand stays until that changes. Mining, Salvage and
+  Refuel appear in the side bar once the ship has used that mode.
   The game doesn't send some ground vehicles, such as the Ursa: after 10 seconds seated without
   one, the MFD switches to Vehicle.
 
